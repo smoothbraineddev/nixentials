@@ -165,7 +165,7 @@ in
             "updateInterval: powerSaver ? 6000 : 3000" \
             "updateInterval: powerSaver ? 3000 : 1000" \
           --replace-fail \
-            "interval: 1000" \
+            "interval: Timing.second" \
             "interval: 250" \
           --replace-fail \
             "    onDgopAvailableChanged: {" \
