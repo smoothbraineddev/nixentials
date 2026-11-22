@@ -204,6 +204,7 @@
     maxVisibleApps = 0;
     maxVisibleRunningApps = 0;
     showOverflowBadge = true;
+    showRunningApps = true;
     showTrash = true;
     trashFileManager = "nautilus";
     trashCustomCommand = "";
