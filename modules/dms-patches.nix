@@ -1,10 +1,10 @@
 # Patches the DMS package. The island bar in dms-settings gets its own corner radius, smaller
 # gaps between its home groups and at its ends, and separate gaps around the clock. Its clock gets a fixed size and
 # weight, its weather icon a fixed size and a small lift, and its temperature digits sit on
-# the center line. It also draws the dash metric sparklines behind the
-# text, polls system stats every 1s with the dash closed too, and sets the dash clock font.
+# the center line. It also polls system stats every 1s with the dash closed too, and sets the
+# dash clock font.
 # Click-through desktop widgets move to the background layer, which niri/misc.nix puts in the
-# backdrop. The lock screen wallpaper gets no blur.
+# backdrop.
 # All of these live in DMS's QML with no setting. The patch uses --replace-fail, so a DMS
 # update that moves those lines fails the build. Needs the dank-material-shell home module.
 { options, ... }:
@@ -40,9 +40,6 @@ let
   # the variable face and sets the weight (dashOptions.clock.weight in dms-settings) through its
   # wght axis. Any other family gets a static face.
   dashClockFontFamily = "Google Sans Flex";
-  # Lock screen wallpaper blur, 0 to 1. DMS uses 0.8. The 40% dark scrim over the wallpaper
-  # (Theme.lockScreenScrimAlpha) stays, so the clock and password field stay readable.
-  lockScreenBlur = 0;
 in
 {
   programs.dank-material-shell = {
@@ -78,7 +75,7 @@ in
             "readonly property bool isClock: group.groupId === \"clock\"" \
             "readonly property bool isClock: group.groupId === \"clock\"
                 readonly property real clockLead: group.vertical && group.isClock && group.slotIndex > 0 ? ${toString islandClockGapAbove} - ${toString islandGroupGap} : 0
-                readonly property real clockTrail: group.vertical && group.isClock && group.slotIndex < root.groupIds.length - 1 ? ${toString islandClockGapBelow} - ${toString islandGroupGap} : 0" \
+                readonly property real clockTrail: group.vertical && group.isClock && group.slotIndex < root.slots.length - 1 ? ${toString islandClockGapBelow} - ${toString islandGroupGap} : 0" \
           --replace-fail \
             "height: group.vertical ? content.implicitHeight : root.slotSize" \
             "height: group.vertical ? content.implicitHeight + group.clockLead + group.clockTrail : root.slotSize" \
@@ -133,33 +130,10 @@ in
             "font.pixelSize: root.fontSize
                         font.weight: root.fontWeight > 0 ? root.fontWeight : Theme.fontWeight"
 
-        # Wide dash metric tiles: draw the sparkline behind the text across the whole card width
-        # and the bottom two-thirds, instead of the bottom 45% right of the value. y stays bottom-aligned.
-        # historyLength fixes the x step to a full buffer, so a short history (network and disk
-        # restart empty on each open) grows in from the right instead of stretching across the tile.
-        substituteInPlace $out/share/quickshell/dms/Modules/DDash/Overview/MetricCard.qml \
-          --replace-fail \
-            "anchors.left: root.wide ? valueText.right : parent.left" \
-            "anchors.left: parent.left" \
-          --replace-fail \
-            "anchors.leftMargin: root.wide ? Theme.spacingM : -root.pad" \
-            "anchors.leftMargin: -root.pad" \
-          --replace-fail \
-            "anchors.rightMargin: root.wide ? 0 : -root.pad" \
-            "anchors.rightMargin: -root.pad" \
-          --replace-fail \
-            "height: root.wide ? root.height * DashMetrics.tileTrendRatio" \
-            "height: root.wide ? root.height * 2 / 3" \
-          --replace-fail \
-            "insetBottom: root.wide ? root.pad : lineWidth" \
-            "insetTop: root.wide ? root.pad : lineWidth
-                insetBottom: root.wide ? root.pad : lineWidth
-                historyLength: DgopService.historySize"
-
         # Poll system stats every 1s instead of 3s (6s on power saver), and fetch the second
         # sample 250ms after a dash card subscribes instead of 1s, so network and disk rates show sooner.
-        # A permanent ref keeps the dash metrics polling with the dash closed. Without it, closing
-        # the dash drops the module and releaseUnusedData() clears its history.
+        # A permanent ref keeps the dash metrics polling with the dash closed. Without it, polling
+        # stops when the dash closes, and the sparklines show a gap for that time on the next open.
         substituteInPlace $out/share/quickshell/dms/Services/DgopService.qml \
           --replace-fail \
             "updateInterval: powerSaver ? 6000 : 3000" \
@@ -188,11 +162,6 @@ in
           --replace-fail \
             "            return WlrLayer.Bottom;" \
             "            return root.clickThrough ? WlrLayer.Background : WlrLayer.Bottom;"
-
-        substituteInPlace $out/share/quickshell/dms/Common/Theme.qml \
-          --replace-fail \
-            "readonly property real lockScreenBlur: 0.8" \
-            "readonly property real lockScreenBlur: ${toString lockScreenBlur}"
       '';
     });
   };

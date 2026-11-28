@@ -101,15 +101,36 @@
       }
       {
         enabled = true;
-        id = "memUsage";
+        id = "sysmon";
+        metrics = [
+          {
+            device = "memory";
+            vals = [ "used" ];
+          }
+        ];
+        popout = "processes";
       }
       {
         enabled = true;
-        id = "cpuTemp";
+        id = "sysmon";
+        metrics = [
+          {
+            device = "cpu";
+            vals = [ "temp" ];
+          }
+        ];
+        popout = "processes";
       }
       {
         enabled = true;
-        id = "cpuUsage";
+        id = "sysmon";
+        metrics = [
+          {
+            device = "cpu";
+            vals = [ "usage" ];
+          }
+        ];
+        popout = "processes";
       }
       {
         enabled = true;

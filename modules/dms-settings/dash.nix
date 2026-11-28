@@ -29,7 +29,7 @@
     ];
     dashCards = [
       {
-        col = 6;
+        col = 3;
         h = 1;
         id = "clock";
         row = 0;
@@ -43,60 +43,25 @@
         w = 1;
       }
       {
-        col = 2;
+        col = 0;
         h = 6;
         id = "notifications";
         row = 0;
         w = 3;
       }
       {
-        col = 5;
+        col = 3;
         h = 4;
         id = "calendar";
         row = 1;
         w = 3;
       }
       {
-        col = 0;
-        h = 2;
-        id = "wellbeing";
-        row = 4;
-        w = 2;
-      }
-      {
-        col = 5;
+        col = 3;
         h = 1;
         id = "media";
         row = 5;
         w = 3;
-      }
-      {
-        col = 0;
-        h = 1;
-        id = "network";
-        row = 0;
-        w = 2;
-      }
-      {
-        col = 0;
-        h = 1;
-        id = "cpu";
-        row = 1;
-        w = 2;
-      }
-      {
-        col = 0;
-        h = 1;
-        id = "memory";
-        row = 2;
-        w = 2;
-      }
-      {
-        col = 0;
-        h = 1;
-        id = "disk";
-        row = 3;
-        w = 2;
       }
     ];
     dashOptions = {
@@ -111,7 +76,7 @@
         playerStyle = "material";
       };
       overview = {
-        panelColumns = 8;
+        panelRows = 6;
       };
       weather = {
         city = true;
