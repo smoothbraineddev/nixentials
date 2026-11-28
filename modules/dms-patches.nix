@@ -4,7 +4,7 @@
 # the center line. It also polls system stats every 1s with the dash closed too, and sets the
 # dash clock font.
 # Click-through desktop widgets move to the background layer, which niri/misc.nix puts in the
-# backdrop.
+# backdrop. OSDs, the island's included, show only on the focused output.
 # All of these live in DMS's QML with no setting. The patch uses --replace-fail, so a DMS
 # update that moves those lines fails the build. Needs the dank-material-shell home module.
 { options, ... }:
@@ -162,6 +162,30 @@ in
           --replace-fail \
             "            return WlrLayer.Bottom;" \
             "            return root.clickThrough ? WlrLayer.Background : WlrLayer.Bottom;"
+
+        # OSDs show only on the focused output. DMS shows them on every screen, and redrawing an
+        # idle screen wakes an OLED that has blanked itself to prevent burn-in. With no focused
+        # output reported, every screen still shows them.
+        substituteInPlace $out/share/quickshell/dms/Widgets/DOSD.qml \
+          --replace-fail \
+            "        if (SessionData.suppressOSD || expanded)
+                    return;" \
+            "        if (SessionData.suppressOSD || expanded)
+                    return;
+                const focusedScreen = CompositorService.getFocusedScreenName();
+                if (focusedScreen && focusedScreen !== screen?.name)
+                    return;"
+        substituteInPlace $out/share/quickshell/dms/Modules/DIsland/IslandSystemSource.qml \
+          --replace-fail \
+            "        if (!enabled || SessionData.suppressOSD)
+                    return;
+                open(activityKind);" \
+            "        if (!enabled || SessionData.suppressOSD)
+                    return;
+                const focusedScreen = CompositorService.getFocusedScreenName();
+                if (focusedScreen && focusedScreen !== controller.screen?.name)
+                    return;
+                open(activityKind);"
       '';
     });
   };
