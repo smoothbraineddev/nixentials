@@ -44,7 +44,7 @@
       }
       {
         col = 0;
-        h = 6;
+        h = 5;
         id = "notifications";
         row = 0;
         w = 3;
@@ -54,13 +54,6 @@
         h = 4;
         id = "calendar";
         row = 1;
-        w = 3;
-      }
-      {
-        col = 3;
-        h = 1;
-        id = "media";
-        row = 5;
         w = 3;
       }
     ];
@@ -74,9 +67,6 @@
       media = {
         artStyle = "circle";
         playerStyle = "material";
-      };
-      overview = {
-        panelRows = 6;
       };
       weather = {
         city = true;
