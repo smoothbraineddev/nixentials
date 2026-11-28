@@ -12,7 +12,9 @@
 # With `builder` set, rebuild first checks that its SSH server answers (ssh-keyscan, which
 # needs no login). If it does, the build is
 # offloaded (nixosModules.remote-builder) and only `localJobs` builds run here; otherwise
-# everything builds here. `rebuild-local` always builds here.
+# everything builds here. `rebuild-local` always builds here. With `substituter` set too,
+# an offloading rebuild also passes it as an extra substituter, so the builder's cache is
+# only listed while the builder answers.
 #
 # Also: `rebuild-boot` and `rebuild-test` (nh os boot / test, with -o too), `rollback`,
 # `generations` to list the system generations, and `gen-diff OLD NEW` to compare two.
@@ -21,6 +23,7 @@ let
   cfg = config.nixentials.rebuild;
   inherit (lib) mkOption types;
   all = lib.concatStringsSep " " cfg.inputs;
+  substArgs = lib.optionalString (cfg.substituter != null) "--option extra-substituters ${cfg.substituter} ";
   aliases = {
     generations = "sudo nix-env --list-generations --profile /nix/var/nix/profiles/system | less +G";
     rollback = "nh os rollback";
@@ -44,6 +47,16 @@ in
       default = null;
       example = "desktop";
       description = "Host of a remote builder whose SSH server is probed before offloading, or null for none.";
+    };
+    substituter = mkOption {
+      type = types.nullOr types.str;
+      default = null;
+      example = "http://desktop.home.arpa:5000";
+      description = ''
+        Binary cache on the builder, passed as --option extra-substituters only when the
+        builder answers. The daemon must already trust its key, and the user must be in
+        trusted-users.
+      '';
     };
     localJobs = mkOption {
       type = types.int;
@@ -142,7 +155,7 @@ in
             _rebuild_args "$@" || return
             if [[ -n $(ssh-keyscan -T 3 ${cfg.builder} 2>/dev/null) ]]; then
               print -P '%F{cyan}▸%f ${cfg.builder} reachable — offloading'
-              nh os switch --keep-going --max-jobs ${toString cfg.localJobs} "''${reply[@]}"
+              nh os switch --keep-going --max-jobs ${toString cfg.localJobs} ${substArgs}"''${reply[@]}"
             else
               print -P '%F{yellow}▸%f ${cfg.builder} unreachable — building local'
               nh os switch --keep-going "''${reply[@]}"
@@ -212,7 +225,7 @@ in
             let probe = (^ssh-keyscan -T 3 ${cfg.builder} | complete | get stdout | str trim)
             if $probe != "" {
               print "▸ ${cfg.builder} reachable — offloading"
-              ^nh os switch --keep-going --max-jobs ${toString cfg.localJobs} ...$args
+              ^nh os switch --keep-going --max-jobs ${toString cfg.localJobs} ${substArgs}...$args
             } else {
               print "▸ ${cfg.builder} unreachable — building local"
               ^nh os switch --keep-going ...$args
