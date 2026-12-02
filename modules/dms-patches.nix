@@ -4,7 +4,8 @@
 # the center line. It also polls system stats every 1s with the dash closed too, and sets the
 # dash clock font.
 # Click-through desktop widgets move to the background layer, which niri/misc.nix puts in the
-# backdrop. OSDs, the island's included, show only on the focused output.
+# backdrop. OSDs, the island's included, show only on the focused output. The dash overview
+# mirrors its cards when it opens from a bar on the right edge.
 # All of these live in DMS's QML with no setting. The patch uses --replace-fail, so a DMS
 # update that moves those lines fails the build. Needs the dank-material-shell home module.
 { options, ... }:
@@ -162,6 +163,46 @@ in
           --replace-fail \
             "            return WlrLayer.Bottom;" \
             "            return root.clickThrough ? WlrLayer.Background : WlrLayer.Bottom;"
+
+        # The dash overview mirrors its cards when it opens from a bar on the right edge, so the
+        # cards in column 0 (the notifications in dms-settings) sit at the bar's edge on either
+        # side. DMS mirrors the grid only for right-to-left languages. GridLayout.js mirrors the
+        # card positions and the drop targets; the cards' contents keep their direction. The
+        # overview opens in the dash popout (DashTabHost) or, on an island bar, in the island
+        # (HomeExpanded); each passes its own edge.
+        substituteInPlace $out/share/quickshell/dms/Modules/DDash/DashTabHost.qml \
+          --replace-fail \
+            "        if (\"columnCap\" in target)
+                    target.columnCap = Qt.binding(() => root.dashHost.columnCap);" \
+            "        if (\"columnCap\" in target)
+                    target.columnCap = Qt.binding(() => root.dashHost.columnCap);
+                if (\"barOnRight\" in target)
+                    target.barOnRight = Qt.binding(() => root.dashHost.effectiveBarPosition % 4 === SettingsData.Right);"
+        substituteInPlace $out/share/quickshell/dms/Modules/DDash/OverviewTab.qml \
+          --replace-fail \
+            "    property string preferredFocusId: \"calendar\"" \
+            "    property string preferredFocusId: \"calendar\"
+            property bool barOnRight: false" \
+          --replace-fail \
+            "        rowBudget: root.rowBudget" \
+            "        rowBudget: root.rowBudget
+                mirrored: I18n.isRtl !== root.barOnRight"
+        substituteInPlace $out/share/quickshell/dms/Modules/DDash/Overview/DashCardGrid.qml \
+          --replace-fail \
+            "    property bool live: true" \
+            "    property bool live: true
+            property bool mirrored: I18n.isRtl" \
+          --replace-fail \
+            "DashMetrics.gridRowUnit, I18n.isRtl, DashRegistry.isCardAvailable)" \
+            "DashMetrics.gridRowUnit, root.mirrored, DashRegistry.isCardAvailable)" \
+          --replace-fail \
+            "(I18n.isRtl ? b.x - a.x : a.x - b.x)" \
+            "(root.mirrored ? b.x - a.x : a.x - b.x)"
+        substituteInPlace $out/share/quickshell/dms/Modules/DIsland/Activities/HomeExpanded.qml \
+          --replace-fail \
+            "            rowBudget: root.controller.dashboardRowBudget" \
+            "            rowBudget: root.controller.dashboardRowBudget
+                    barOnRight: root.controller.edge === \"right\""
 
         # OSDs show only on the focused output. DMS shows them on every screen, and redrawing an
         # idle screen wakes an OLED that has blanked itself to prevent burn-in. With no focused
