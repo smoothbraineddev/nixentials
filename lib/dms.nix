@@ -138,6 +138,7 @@
         showMicPercent = true;
       }
       {
+        batteryDirection = "vertical";
         enabled = true;
         id = "battery";
       }
