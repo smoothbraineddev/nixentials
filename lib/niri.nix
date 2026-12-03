@@ -247,7 +247,7 @@ let
     inactive = [
       {
         matches = [ { is-active = false; } ];
-        opacity = 0.80;
+        opacity = 0.75;
       }
     ];
 
@@ -257,7 +257,7 @@ let
         matches = [ { app-id = "^org\\.wezfurlong\\.wezterm$"; } ];
         default-column-width.fixed = 762;
         draw-border-with-background = false;
-        opacity = 0.95;
+        opacity = 0.9;
       }
       {
         matches = [
@@ -266,7 +266,7 @@ let
             is-active = false;
           }
         ];
-        opacity = 0.80;
+        opacity = 0.75;
       }
     ];
   };
