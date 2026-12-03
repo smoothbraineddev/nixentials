@@ -1,7 +1,7 @@
 { pkgs, ... }:
 let
   shared = {
-    q = "exit";
+    ":q" = "exit";
 
     # Tools
     cat = "bat";
