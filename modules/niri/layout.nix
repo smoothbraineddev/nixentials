@@ -21,7 +21,7 @@
       ];
 
       preset-window-heights = [
-        { fixed = 489; }
+        { fixed = 450; }
         { fixed = 678; }
         { fixed = 703; }
         { fixed = 725; }
