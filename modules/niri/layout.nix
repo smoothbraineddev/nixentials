@@ -24,9 +24,7 @@
         { fixed = 450; }
         { fixed = 678; }
         { fixed = 703; }
-        { fixed = 725; }
         { fixed = 765; }
-        { fixed = 805; }
         { proportion = 0.25; }
         { proportion = 0.33333; }
         { proportion = 0.4125; }
