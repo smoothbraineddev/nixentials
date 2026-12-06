@@ -247,7 +247,7 @@ let
     inactive = [
       {
         matches = [ { is-active = false; } ];
-        opacity = 0.75;
+        opacity = 0.85;
       }
     ];
 
@@ -266,7 +266,7 @@ let
             is-active = false;
           }
         ];
-        opacity = 0.75;
+        opacity = 0.85;
       }
     ];
   };
