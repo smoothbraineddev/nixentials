@@ -15,9 +15,9 @@ let
   # except next to the clock, which has its own gap above (media) and below (weather).
   # islandEdgeGapTop and islandEdgeGapBottom are the space between the first and last group and
   # the island's ends.
-  islandGroupGap = 0;
-  islandClockGapAbove = 0;
-  islandClockGapBelow = 0;
+  islandGroupGap = 4;
+  islandClockGapAbove = 4;
+  islandClockGapBelow = 4;
   islandEdgeGapTop = 4;
   islandEdgeGapBottom = 4;
   # Island corners in px: the expanded views, the compact face and the flare where the notch
