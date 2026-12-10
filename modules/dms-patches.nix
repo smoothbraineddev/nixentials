@@ -219,14 +219,14 @@ in
         substituteInPlace $out/share/quickshell/dms/Modules/DIsland/IslandSystemSource.qml \
           --replace-fail \
             "        if (!enabled || SessionData.suppressOSD)
-                    return;
-                open(activityKind);" \
+                    return false;
+                return open(activityKind);" \
             "        if (!enabled || SessionData.suppressOSD)
-                    return;
+                    return false;
                 const focusedScreen = CompositorService.getFocusedScreenName();
                 if (focusedScreen && focusedScreen !== controller.screen?.name)
-                    return;
-                open(activityKind);"
+                    return false;
+                return open(activityKind);"
       '';
     });
   };
