@@ -99,6 +99,11 @@
         enabled = true;
         id = "systemTray";
       }
+      # Takes no space unless Caps Lock is on.
+      {
+        enabled = true;
+        id = "capsLockIndicator";
+      }
       {
         enabled = true;
         id = "sysmon";
