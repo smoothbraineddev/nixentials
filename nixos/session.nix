@@ -2,16 +2,49 @@
 # modules in this flake to work, and nothing else.
 
 { lib, pkgs, ... }:
+let
+  dank16 = (import ../lib/colors.nix).dank16;
+in
 {
   services.gnome.gnome-keyring.enable = true;
   security.pam.services.login.enableGnomeKeyring = true;
   security.pam.services.greetd.enableGnomeKeyring = true;
 
+  # The terminal palette on the Linux console, which tuigreet draws with
+  console.colors = lib.mkDefault (
+    map (lib.removePrefix "#") (
+      with dank16;
+      [
+        bg
+        red
+        green
+        yellow
+        violet
+        magenta
+        bright
+        silver
+        gray
+        pink
+        bright_green
+        cream
+        bright_violet
+        pale_magenta
+        cyan
+        white
+      ]
+    )
+  );
+
   services.greetd = {
     enable = true;
     settings = {
       default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks --cmd niri-session";
+        # Color names are the console slots above, so blue is the violet.
+        command = lib.concatStringsSep " " [
+          "${pkgs.tuigreet}/bin/tuigreet --time --remember --asterisks"
+          "--theme 'border=blue;title=yellow;greet=white;prompt=yellow;input=white;time=blue;action=gray;button=yellow;text=gray;container=black'"
+          "--cmd niri-session"
+        ];
         user = "greeter";
       };
     };
