@@ -44,10 +44,15 @@ in
       version = str;
       reason = str;
     };
-    overlays = entries "Packages with a local overlay: warns once `pkg` moved past `patched`, to check whether the overlay can go." {
+    overlays = entries "Packages with a local overlay: warns once `pkg` moved past `patched`, or once `fixed` is true, to check whether the overlay can go." {
       pkg = pkg;
       patched = str;
       reason = str;
+      fixed = mkOption {
+        type = types.bool;
+        default = false;
+        description = "Whether nixpkgs has the fix without a version bump, for example a check against the package without the overlay. Warns while true.";
+      };
     };
     pinnedPackages = entries "Packages pinned with overrideAttrs: warns once nixpkgs moved past `pinned`, to bump the pin." {
       pkg = pkg;
@@ -115,6 +120,8 @@ in
         e:
         if e.pkg.version != e.patched then
           "⚑ ${e.pkg.pname} updated from ${e.patched} → ${e.pkg.version}. Check if overlay can be removed: ${e.reason}"
+        else if e.fixed then
+          "⚑ nixpkgs fixed ${e.pkg.pname} ${e.patched}. Remove the overlay: ${e.reason}"
         else
           null
       ) cfg.overlays
