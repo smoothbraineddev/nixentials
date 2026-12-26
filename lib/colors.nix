@@ -57,7 +57,7 @@ rec {
     olive = "#87802f";
 
     # Reds / pinks / errors
-    red = "#ff2056"; # neon red
+    red = "#ff005b"; # neon red, from beans
     f00 = "#ff0000"; # pure red, named after its short hex
     pink = "#ff4f9a"; # neon pink
     salmon = "#ff6b7f";
@@ -89,7 +89,7 @@ rec {
     teal = "#00d9e8";
 
     # Blues
-    sky = "#3db5ff";
+    sky = "#48c6ff"; # from beans
 
     # Greens
     green = "#5cff3b"; # neon green
@@ -98,7 +98,7 @@ rec {
     phosphor_mid = "#00cc00"; # between phosphor_dim and phosphor
     fern = "#4fbf3a"; # darker green
     jade = "#2fc98f";
-    lime = "#a8ff60"; # bright lime
+    lime = "#ccff00"; # neon lime, from beans
     sage = "#a6f0b0";
     mint = "#c8ffd6";
     forest = "#1f4d2a";
@@ -106,21 +106,30 @@ rec {
     deep_forest = "#05210c";
   };
 
-  # Syntax highlighting palette derived from jellybeans, used by the Zed theme
-  beans = {
-    yellow = "#fad07a";
-    light_yellow = "#ebebd8";
-    green = "#ccff00";
-    dark_green = "#cee318";
-    light_blue = "#48c6ff";
-    mid_blue = "#8197bf";
-    dark_blue = "#0ac1cd";
-    purple = "#833c9f";
-    light_purple = "#be67e1";
-    dark_orange = "#ff005b";
-    light_gray = "#6d6d6d";
-    red_accent = "#f44747";
-    diff_plus = "#5a9f81";
+  # Syntax highlighting palette for Helix and Zed. The names are those of Helix's beans theme, a
+  # jellybeans variant, and the values are neon ones from above. Functions are yellow, so strings
+  # are green: beans' own string color is too close to the neon yellow.
+  beans = with smoothbrained; {
+    yellow = gold;
+    light_yellow = silver;
+    yellow_accent = amber;
+    green = lime;
+    dark_green = green;
+    light_blue = sky;
+    mid_blue = bright_violet;
+    dark_blue = teal;
+    blue = sky;
+    blue_accent = cyan;
+    purple = magenta;
+    light_purple = orchid;
+    dark_orange = red;
+    orange = orange;
+    orange_accent = orange;
+    light_gray = "#6d6d6d"; # comments
+    red = salmon;
+    red_accent = red;
+    red_error = red;
+    diff_plus = green;
   };
 
   # ── Gruvbox, retro groove palette (morhetz/gruvbox) ──────────────────────

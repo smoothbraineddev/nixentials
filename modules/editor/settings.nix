@@ -7,6 +7,8 @@
     theme = "beans-dark";
 
     editor = {
+      # Popups are black like the editor, so they need an outline
+      popup-border = "all";
       auto-completion = true;
       auto-format = true;
       auto-pairs = true;
