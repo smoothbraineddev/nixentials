@@ -7,7 +7,7 @@ let
   # The end of the left prompt, before the cursor
   arrow = ""; # U+E0B0
 
-  # The muted gruvbox segments with a yellow directory
+  # The former colors, muted gruvbox segments with a yellow directory
   gruvbox = {
     ends = c.smoothbrained.warm_gray; # os and time
     on_ends = c.gruvbox.bg;
@@ -45,13 +45,19 @@ in
       palette = "black_ice";
       palettes = {
         inherit gruvbox;
-        # A violet directory, and its yellow for git. The SSH host name is gold. The ends match the
-        # terminal's text and the focus ring.
+        # The palette's own neon colors: purple directory, yellow git, cyan languages. The ends match
+        # the terminal's text and the focus ring.
         black_ice = gruvbox // {
           ends = c.md3.on_surface;
-          dir = c.gruvbox.violet;
-          git = c.gruvbox.yellow;
+          dir = c.smoothbrained.purple;
+          git = c.smoothbrained.gold;
+          on_git = c.smoothbrained.black;
+          lang = c.smoothbrained.teal;
+          on_lang = c.smoothbrained.black;
           host = c.smoothbrained.gold;
+          ok = c.smoothbrained.green;
+          bad = c.smoothbrained.red;
+          odd = c.smoothbrained.orange;
         };
       };
 

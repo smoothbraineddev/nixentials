@@ -33,71 +33,71 @@ rec {
     cool_gray = "#5c6370"; # medium gray
     warm_gray = "#abb2bf"; # blue-tinted light gray
 
-    # Golds / primary palette
-    gold = "#f2bf48"; # primary gold
-    bright_gold = "#f5cf89";
-    pale_gold = "#ffdf9e"; # pale gold / cream
-    source = "#f6bb19"; # source amber
-    amber = "#b38723"; # dark amber
-    umber = "#795900"; # dark umber
-    bronze = "#5b4300";
+    # Yellows, one hue: the primary and its shades
+    gold = "#ffe114"; # neon yellow, the primary
+    bright_gold = "#fff06b";
+    pale_gold = "#fff8b8"; # pale yellow
+    source = "#ffd500"; # the source color for matugen
+    amber = "#ccb000"; # darker yellow
+    umber = "#7a6900"; # dark yellow
+    bronze = "#4d4200";
 
-    # Warm tones: creams, tans, browns
-    cream = "#f5e0bb"; # warm cream
-    warm_cream = "#e8c497"; # pale tan
-    tan = "#d8c4a0";
-    warm_tan = "#dbb07b";
-    dark_brown = "#3f2e00"; # very dark brown
-    dark_sepia = "#3b2f15";
-    espresso = "#261a00";
-    deep_espresso = "#241a04";
-    deep_umber = "#52452a";
-    brown = "#b5964f"; # warm brown
-    rust = "#a26f39";
-    olive = "#877836";
+    # Muted tones of the same yellow
+    cream = "#f7f0c2"; # pale cream
+    warm_cream = "#fff3a0"; # light yellow
+    tan = "#d6cf9f";
+    warm_tan = "#f0d84a"; # soft yellow
+    dark_brown = "#332c00"; # near-black yellow
+    dark_sepia = "#302c10";
+    espresso = "#1f1b00";
+    deep_espresso = "#1d1a06";
+    deep_umber = "#474120";
+    brown = "#b8a32e";
+    rust = "#a08a1c";
+    olive = "#8a7f30";
 
     # Reds / pinks / errors
-    red = "#e14879"; # pinkish red
+    red = "#ff2e63"; # neon red
     f00 = "#ff0000"; # pure red, named after its short hex
-    pink = "#e05f8c"; # bright pink
-    salmon = "#ffb4ab";
-    blush = "#ffdad6";
-    crimson = "#93000a";
-    maroon = "#690005";
+    pink = "#ff5c9a"; # neon pink
+    salmon = "#ff7a8a";
+    blush = "#ffd9de";
+    crimson = "#8f0024";
+    maroon = "#5c0014";
 
-    # Yellows
+    # Pure yellow
     ff0 = "#ffff00"; # pure yellow, named after its short hex like f00
 
     # Oranges
     orange = "#ff8800";
 
     # Purples, one hue
-    purple = "#7933c8";
-    orchid = "#ac76fd"; # light purple
-    lavender = "#dbcaff"; # pale purple
-    plum = "#471c77"; # dark purple
-    nightshade = "#130823"; # near-black purple
+    purple = "#8b2cf5";
+    orchid = "#b45cff"; # neon purple
+    lavender = "#e2c8ff"; # pale purple
+    plum = "#4a1480"; # dark purple
+    nightshade = "#14062a"; # near-black purple
 
     # Cyans
-    cyan = "#7ad3e0";
-    teal = "#0ac1cd"; # teal cyan
+    cyan = "#5ef6ff"; # neon cyan
+    teal = "#00d9e8";
 
     # Blues
-    sky = "#5fafff"; # sky blue
+    sky = "#4db8ff";
 
     # Greens
-    green = "#94d66e"; # lime green
+    green = "#7cf25a"; # neon green
     phosphor = "#00ff00"; # green-screen CRT green
-    phosphor_dim = "#00bf00"; # phosphor at amber's brightness
+    phosphor_dim = "#00bf00"; # darker phosphor
     phosphor_mid = "#00cc00"; # between phosphor_dim and phosphor
-    fern = "#6ea64f"; # darker green
-    jade = "#5a9f81"; # muted green
-    lime = "#a7e086"; # bright lime
-    sage = "#b0cfa9";
-    mint = "#ccebc4";
-    forest = "#334d31";
-    dark_forest = "#1d361c";
-    deep_forest = "#072109";
+    fern = "#4fbf3a"; # darker green
+    jade = "#2fc98f";
+    lime = "#b4ff7a"; # bright lime
+    sage = "#a6f0b0";
+    mint = "#c8ffd6";
+    forest = "#1f4d2a";
+    dark_forest = "#123619";
+    deep_forest = "#05210c";
   };
 
   # Syntax highlighting palette derived from jellybeans, used by the Zed theme
@@ -177,20 +177,20 @@ rec {
   # ── Terminal ANSI 16-color palette ────────────────────────────────────────
   dank16 = with smoothbrained; {
     bg = base; # black (ANSI 0, black slot)
-    red = red; # pinkish red (ANSI 1)
-    green = green; # lime green (ANSI 2)
-    tan = warm_tan; # warm tan (ANSI 3, yellow slot)
-    amber = amber; # dark amber (ANSI 4, blue slot)
-    orchid = orchid; # light purple (ANSI 5, magenta slot)
+    red = red; # neon red (ANSI 1)
+    green = green; # neon green (ANSI 2)
+    yellow = gold; # neon yellow (ANSI 3, yellow slot)
+    amber = amber; # darker yellow (ANSI 4, blue slot)
+    orchid = orchid; # neon purple (ANSI 5, magenta slot)
     bright = white; # white (ANSI 6, cyan slot)
     silver = warm_gray; # blue-tinted (ANSI 7, white slot)
     gray = cool_gray; # medium gray (ANSI 8, bright black)
-    pink = pink; # bright pink (ANSI 9, bright red)
+    pink = pink; # neon pink (ANSI 9, bright red)
     bright_green = lime; # bright lime (ANSI 10, bright green)
-    cream = warm_cream; # pale tan (ANSI 11, bright yellow)
-    bright_gold = bright_gold; # bright gold (ANSI 12, bright blue)
-    lavender = lavender; # lavender (ANSI 13, bright magenta)
-    olive = olive; # olive (ANSI 14, bright cyan)
+    cream = warm_cream; # light yellow (ANSI 11, bright yellow)
+    bright_gold = bright_gold; # bright yellow (ANSI 12, bright blue)
+    lavender = lavender; # pale purple (ANSI 13, bright magenta)
+    cyan = cyan; # neon cyan (ANSI 14, bright cyan)
     white = white; # white (ANSI 15)
   };
 

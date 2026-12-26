@@ -17,7 +17,7 @@ in
         '${c.dank16.bg}',
         '${c.dank16.red}',
         '${c.dank16.green}',
-        '${c.dank16.tan}',
+        '${c.dank16.yellow}',
         '${c.dank16.amber}',
         '${c.dank16.orchid}',
         '${c.dank16.bright}',
@@ -30,7 +30,7 @@ in
         '${c.dank16.cream}',
         '${c.dank16.bright_gold}',
         '${c.dank16.lavender}',
-        '${c.dank16.olive}',
+        '${c.dank16.cyan}',
         '${c.dank16.white}',
       },
     }
