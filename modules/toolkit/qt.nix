@@ -1,13 +1,61 @@
-{ ... }:
+{ config, lib, ... }:
 let
   c = import ../../lib/colors.nix;
   rgb = c.hexToRgb;
 
-  qtColorScheme = ''
+  # The order of QPalette::ColorRole, as qt5ct and qt6ct store it
+  qtPalette =
+    text: accent:
+    lib.concatStringsSep ", " (
+      with c.md3;
+      [
+        text # WindowText
+        surface_container_high # Button
+        surface_bright # Light
+        surface_variant # Midlight
+        shadow # Dark
+        outline_variant # Mid
+        text # Text
+        c.smoothbrained.white # BrightText
+        text # ButtonText
+        background # Base
+        background # Window
+        shadow # Shadow
+        accent # Highlight
+        on_primary # HighlightedText
+        tertiary # Link
+        tertiary_fixed # LinkVisited
+        surface_container_low # AlternateBase
+        background # NoRole
+        surface_container_high # ToolTipBase
+        on_surface # ToolTipText
+        outline # PlaceholderText
+        accent # Accent
+      ]
+    );
+
+  qtctColors = ''
     [ColorScheme]
-    active_colors=${c.md3.on_surface}, ${c.md3.background}, ${c.md3.surface_container_high}, ${c.md3.outline}, ${c.md3.outline_variant}, ${c.md3.outline_variant}, ${c.md3.on_surface}, ${c.md3.on_primary}, ${c.md3.on_surface}, ${c.md3.background}, ${c.md3.background}, ${c.md3.shadow}, ${c.md3.primary}, ${c.md3.on_primary}, ${c.md3.secondary}, ${c.md3.secondary}, ${c.md3.surface_container_low}, ${c.md3.background}, ${c.md3.background}, ${c.md3.on_surface_variant}, ${c.md3.on_surface_variant}
-    disabled_colors=${c.md3.on_surface_variant}, ${c.md3.outline_variant}, ${c.md3.surface_container_high}, ${c.md3.outline}, ${c.md3.outline_variant}, ${c.md3.outline_variant}, ${c.md3.on_surface_variant}, ${c.md3.on_surface_variant}, ${c.md3.on_surface_variant}, ${c.md3.outline_variant}, ${c.md3.outline_variant}, ${c.md3.shadow}, ${c.md3.outline_variant}, ${c.md3.on_surface_variant}, ${c.md3.on_surface_variant}, ${c.md3.on_surface_variant}, ${c.md3.outline_variant}, ${c.md3.outline_variant}, ${c.md3.outline_variant}, ${c.md3.on_surface_variant}, ${c.md3.on_surface_variant}
-    inactive_colors=${c.md3.on_surface_variant}, ${c.md3.background}, ${c.md3.surface_container_high}, ${c.md3.outline}, ${c.md3.outline_variant}, ${c.md3.outline_variant}, ${c.md3.on_surface_variant}, ${c.md3.on_surface_variant}, ${c.md3.on_surface_variant}, ${c.md3.background}, ${c.md3.background}, ${c.md3.shadow}, ${c.md3.secondary}, ${c.md3.on_secondary}, ${c.md3.secondary}, ${c.md3.secondary}, ${c.md3.surface_container_low}, ${c.md3.background}, ${c.md3.background}, ${c.md3.on_surface_variant}, ${c.md3.on_surface_variant}
+    active_colors=${qtPalette c.md3.on_surface c.md3.primary}
+    disabled_colors=${qtPalette c.md3.outline c.md3.outline_variant}
+    inactive_colors=${qtPalette c.md3.on_surface c.md3.primary}
+  '';
+
+  qtctSettings = name: {
+    Appearance = {
+      style = "Breeze";
+      color_scheme_path = "${config.xdg.configHome}/${name}/colors/matugen.conf";
+      custom_palette = true;
+      icon_theme = "Papirus-Dark";
+      standard_dialogs = "default";
+    };
+  };
+
+  # What KDE apps read: kdeglobals by default, or the scheme picked in the app's own menu
+  kdeColorScheme = ''
+    [General]
+    ColorScheme=Smoothbrained
+    Name=Smoothbrained
 
     [ColorEffects:Disabled]
     Color=${rgb c.md3.on_surface_variant}
@@ -152,17 +200,28 @@ let
 
 in
 {
-  # Qt theme: adwaita-qt plugin so Qt apps (Nextcloud, KDE Connect, etc.) go dark
+  # Breeze takes all its colors from the palette. adwaita-dark, used before, has its own grays.
   qt = {
     enable = true;
-    platformTheme.name = "adwaita";
-    style.name = "adwaita-dark";
+    platformTheme.name = "qtct";
+    style.name = "breeze";
+    qt5ctSettings = qtctSettings "qt5ct" // {
+      Fonts = {
+        general = "\"Sans Serif,9,-1,5,50,0,0,0,0,0\"";
+        fixed = "\"monospace,9,-1,5,50,0,0,0,0,0\"";
+      };
+    };
+    qt6ctSettings = qtctSettings "qt6ct" // {
+      Fonts = {
+        general = "\"Sans Serif,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\"";
+        fixed = "\"monospace,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1\"";
+      };
+    };
   };
 
-  # Qt color schemes
-  xdg.configFile."qt5ct/colors/matugen.conf".text = qtColorScheme;
-  xdg.configFile."qt6ct/colors/matugen.conf".text = qtColorScheme;
+  xdg.configFile."qt5ct/colors/matugen.conf".text = qtctColors;
+  xdg.configFile."qt6ct/colors/matugen.conf".text = qtctColors;
 
-  # KDE app colors (kdeconnect, etc.), read from the [Colors:*] sections of the same palette
-  xdg.configFile."kdeglobals".text = qtColorScheme;
+  xdg.configFile."kdeglobals".text = kdeColorScheme;
+  xdg.dataFile."color-schemes/Smoothbrained.colors".text = kdeColorScheme;
 }

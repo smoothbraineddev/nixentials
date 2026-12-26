@@ -65,7 +65,7 @@ in
 {
   dconf.settings = {
     "org/gnome/desktop/interface" = {
-      gtk-theme = "Adwaita-dark";
+      gtk-theme = "adw-gtk3-dark";
       icon-theme = "Papirus-Dark";
       color-scheme = "prefer-dark";
     };
@@ -74,6 +74,12 @@ in
   # GTK 3/4 themes
   gtk = {
     enable = true;
+    # Adwaita has its colors compiled in. This port of libadwaita reads the ones above, in GTK 3 and
+    # in GTK 4 apps without libadwaita.
+    theme = {
+      name = "adw-gtk3-dark";
+      package = pkgs.adw-gtk3;
+    };
     iconTheme = {
       name = "Papirus-Dark";
       package = papirus-yellow;
@@ -81,6 +87,7 @@ in
     gtk3.extraCss = gtkColors;
     gtk4.extraCss = gtkColors;
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
+    gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
   };
 
   xdg.configFile."gtk-3.0/settings.ini".force = true;
