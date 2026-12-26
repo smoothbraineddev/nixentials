@@ -5,13 +5,13 @@
     # The v45 migration turned the old 420 ms into 1.
     motionDuration = 1;
     fontWeight = 600;
-    fontScale = 0.85;
-    fontFamily = "Google Sans Flex Black";
-    displayFontFamily = "Google Sans Flex";
+    fontScale = 0.8;
+    fontFamily = "Chakra Petch";
+    displayFontFamily = "Chakra Petch";
     monoFontFamily = "JetBrainsMono Nerd Font";
     textRenderType = 1;
-    textRenderQuality = 4;
-    springBounce = 2;
-    motionEffect = 3;
+    textRenderQuality = 0;
+    springBounce = 0;
+    motionEffect = 2;
   };
 }

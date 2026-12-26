@@ -1,0 +1,237 @@
+diff --git a/config/src/config.rs b/config/src/config.rs
+index 362c8e4..170e2d0 100644
+--- a/config/src/config.rs
++++ b/config/src/config.rs
+@@ -559,6 +559,13 @@ pub struct Config {
+     #[dynamic(default)]
+     pub extend_background_to_window_edge: bool,
+ 
++    /// When true, text that does not fill the pane sits at its bottom, with
++    /// the blank rows above it. Does not affect the alternate screen.
++    /// While the bottom row starts with a background color, such as a
++    /// prompt's, the text moves through the bottom padding to the window edge.
++    #[dynamic(default)]
++    pub anchor_text_to_bottom: bool,
++
+     /// Specifies the path to a background image attachment file.
+     /// The file can be any image format that the rust `image`
+     /// crate is able to identify and load.
+diff --git a/wezterm-gui/src/termwindow/mod.rs b/wezterm-gui/src/termwindow/mod.rs
+index 8111e74..00a6d20 100644
+--- a/wezterm-gui/src/termwindow/mod.rs
++++ b/wezterm-gui/src/termwindow/mod.rs
+@@ -43,6 +43,7 @@ use lfucache::*;
+ use mlua::{FromLua, LuaSerdeExt, UserData, UserDataFields};
+ use mux::pane::{
+     CachePolicy, CloseReason, Pane, PaneId, Pattern as MuxPattern, PerformAssignmentResult,
++    WithPaneLines,
+ };
+ use mux::renderable::RenderableDimensions;
+ use mux::tab::{
+@@ -62,10 +63,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
+ use std::sync::{Arc, Mutex};
+ use std::time::{Duration, Instant};
+ use termwiz::hyperlink::Hyperlink;
+-use termwiz::surface::SequenceNo;
++use termwiz::surface::{Line, SequenceNo};
+ use wezterm_dynamic::Value;
+ use wezterm_font::FontConfiguration;
+-use wezterm_term::color::ColorPalette;
++use wezterm_term::color::{ColorAttribute, ColorPalette};
+ use wezterm_term::input::LastMouseClick;
+ use wezterm_term::{Alert, Progress, StableRowIndex, TerminalConfiguration, TerminalSize};
+ 
+@@ -2110,10 +2111,109 @@ impl TermWindow {
+         }
+     }
+ 
++    /// Returns the number of blank rows below the text and the cursor in the
++    /// visible part of the pane, for anchor_text_to_bottom. Rows are painted
++    /// that much lower. Counting them in the scrolled viewport too means that
++    /// scrolling back first fills the blank rows above the text.
++    pub fn blank_rows_below_text(&self, pane: &dyn Pane) -> usize {
++        if !self.config.anchor_text_to_bottom || pane.is_alt_screen_active() {
++            return 0;
++        }
++
++        struct LastUsedRow(Option<StableRowIndex>);
++        impl WithPaneLines for LastUsedRow {
++            fn with_lines_mut(&mut self, first_row: StableRowIndex, lines: &mut [&mut Line]) {
++                self.0 = lines
++                    .iter()
++                    .rposition(|line| {
++                        line.visible_cells().any(|cell| {
++                            let attrs = cell.attrs();
++                            cell.str() != " "
++                                || attrs.background() != ColorAttribute::Default
++                                || attrs.reverse()
++                                || attrs.images().is_some()
++                        })
++                    })
++                    .map(|idx| first_row + idx as StableRowIndex);
++            }
++        }
++
++        let dims = pane.get_dimensions();
++        let top = self
++            .get_viewport(pane.pane_id())
++            .unwrap_or(dims.physical_top);
++        let bottom = top + dims.viewport_rows as StableRowIndex;
++        let mut last_used = LastUsedRow(None);
++        pane.with_lines_mut(top..bottom, &mut last_used);
++
++        let cursor_row = pane.get_cursor_position().y;
++        let cursor_row = (top..bottom).contains(&cursor_row).then_some(cursor_row);
++        match last_used.0.max(cursor_row) {
++            Some(row) => (bottom - 1 - row).max(0) as usize,
++            None => 0,
++        }
++    }
++
++    /// Returns how many pixels lower the pane's rows are painted, so that a
++    /// bottom row that starts with a background color touches the window
++    /// edge, for anchor_text_to_bottom. Any other bottom row keeps the padding,
++    /// also one that sets the terminal's own background color.
++    pub fn bottom_edge_offset(&self, pos: &PositionedPane) -> f32 {
++        if !self.config.anchor_text_to_bottom || pos.top + pos.height < self.terminal_size.rows {
++            return 0.;
++        }
++
++        struct StartsWithColor {
++            palette: ColorPalette,
++            result: bool,
++        }
++        impl WithPaneLines for StartsWithColor {
++            fn with_lines_mut(&mut self, _first_row: StableRowIndex, lines: &mut [&mut Line]) {
++                self.result = lines.iter().any(|line| {
++                    line.visible_cells().next().map_or(false, |cell| {
++                        let attrs = cell.attrs();
++                        self.palette.resolve_bg(attrs.background()) != self.palette.background
++                            && !attrs.reverse()
++                    })
++                });
++            }
++        }
++
++        let dims = pos.pane.get_dimensions();
++        let top = self
++            .get_viewport(pos.pane.pane_id())
++            .unwrap_or(dims.physical_top);
++        let row = top + dims.viewport_rows as StableRowIndex
++            - 1
++            - self.blank_rows_below_text(&*pos.pane) as StableRowIndex;
++        let mut bottom_row = StartsWithColor {
++            palette: pos.pane.palette(),
++            result: false,
++        };
++        pos.pane.with_lines_mut(row..row + 1, &mut bottom_row);
++        if !bottom_row.result {
++            return 0.;
++        }
++
++        let border = self.get_os_border();
++        let tab_bar_height = if self.show_tab_bar {
++            self.tab_bar_pixel_height().unwrap_or(0.)
++        } else {
++            0.
++        };
++        let used_height = border.top.get() as f32
++            + tab_bar_height
++            + self.padding_left_top().1
++            + self.terminal_size.rows as f32 * self.render_metrics.cell_size.height as f32
++            + border.bottom.get() as f32;
++        (self.dimensions.pixel_height as f32 - used_height).max(0.)
++    }
++
+     fn update_text_cursor(&mut self, pos: &PositionedPane) {
+         if let Some(win) = self.window.as_ref() {
+             let cursor = pos.pane.get_cursor_position();
+-            let top = pos.pane.get_dimensions().physical_top;
++            let top = pos.pane.get_dimensions().physical_top
++                - self.blank_rows_below_text(&*pos.pane) as StableRowIndex;
+             let tab_bar_height = if self.show_tab_bar && !self.config.tab_bar_at_bottom {
+                 self.tab_bar_pixel_height().unwrap()
+             } else {
+@@ -2128,7 +2228,8 @@ impl TermWindow {
+                     ((cursor.y + pos.top as isize - top).max(0)
+                         * self.render_metrics.cell_size.height)
+                         .add(tab_bar_height as isize)
+-                        .add(padding_top as isize),
++                        .add(padding_top as isize)
++                        .add(self.bottom_edge_offset(pos) as isize),
+                 ),
+                 self.render_metrics.cell_size,
+             );
+diff --git a/wezterm-gui/src/termwindow/mouseevent.rs b/wezterm-gui/src/termwindow/mouseevent.rs
+index 4bf4ca1..7bff977 100644
+--- a/wezterm-gui/src/termwindow/mouseevent.rs
++++ b/wezterm-gui/src/termwindow/mouseevent.rs
+@@ -724,6 +724,22 @@ impl super::TermWindow {
+             }
+         }
+ 
++        let edge_offset = self
++            .get_panes_to_render()
++            .iter()
++            .find(|pos| pos.pane.pane_id() == pane.pane_id())
++            .map_or(0, |pos| self.bottom_edge_offset(pos) as isize);
++        if edge_offset > 0 {
++            let cell_height = self.render_metrics.cell_size.height;
++            let y = row as isize * cell_height + y_pixel_offset - edge_offset;
++            row = (y.max(0) / cell_height) as i64;
++            y_pixel_offset = if row > 0 { y % cell_height } else { y };
++        }
++
++        row = row
++            .saturating_sub(self.blank_rows_below_text(&*pane) as i64)
++            .max(0);
++
+         if capture_mouse {
+             self.current_mouse_capture = Some(MouseCapture::TerminalPane(pane.pane_id()));
+         }
+diff --git a/wezterm-gui/src/termwindow/render/pane.rs b/wezterm-gui/src/termwindow/render/pane.rs
+index 4af4638..b37f975 100644
+--- a/wezterm-gui/src/termwindow/render/pane.rs
++++ b/wezterm-gui/src/termwindow/render/pane.rs
+@@ -318,6 +318,7 @@ impl crate::TermWindow {
+                 dims: RenderableDimensions,
+                 top_pixel_y: f32,
+                 left_pixel_x: f32,
++                blank_rows: usize,
+                 pos: &'a PositionedPane,
+                 pane_id: PaneId,
+                 cursor: &'a StableCursorPosition,
+@@ -341,8 +342,12 @@ impl crate::TermWindow {
+                 + border.left.get() as f32
+                 + (pos.left as f32 * self.render_metrics.cell_size.width as f32);
+ 
++            let blank_rows = self.blank_rows_below_text(&*pos.pane);
++            let top_pixel_y = top_pixel_y + self.bottom_edge_offset(pos);
++
+             let mut render = LineRender {
+                 term_window: self,
++                blank_rows,
+                 selrange,
+                 rectangular,
+                 dims,
+@@ -374,6 +379,11 @@ impl crate::TermWindow {
+                     line_idx: usize,
+                     line: &&mut Line,
+                 ) -> anyhow::Result<()> {
++                    // anchor_text_to_bottom moved these blank rows above the text
++                    if line_idx + self.blank_rows >= self.dims.viewport_rows {
++                        return Ok(());
++                    }
++
+                     let stable_row = stable_top + line_idx as StableRowIndex;
+                     let selrange = self
+                         .selrange
+@@ -435,7 +445,7 @@ impl crate::TermWindow {
+                         cursor,
+                         shape_hash,
+                         top_pixel_y: NotNan::new(self.top_pixel_y).unwrap()
+-                            + (line_idx + self.pos.top) as f32
++                            + (line_idx + self.blank_rows + self.pos.top) as f32
+                                 * self.term_window.render_metrics.cell_size.height as f32,
+                         left_pixel_x: NotNan::new(self.left_pixel_x).unwrap(),
+                         phys_line_idx: line_idx,

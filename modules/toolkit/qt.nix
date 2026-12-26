@@ -40,7 +40,7 @@ let
     ForegroundNegative=${rgb c.md3.error}
     ForegroundNeutral=${rgb c.md3.secondary}
     ForegroundNormal=${rgb c.md3.on_surface}
-    ForegroundPositive=${rgb c.md3.tertiary}
+    ForegroundPositive=${rgb c.smoothbrained.sage}
     ForegroundVisited=${rgb c.md3.secondary}
 
     [Colors:Complementary]
@@ -54,7 +54,7 @@ let
     ForegroundNegative=${rgb c.md3.error}
     ForegroundNeutral=${rgb c.md3.secondary}
     ForegroundNormal=${rgb c.md3.on_surface}
-    ForegroundPositive=${rgb c.md3.tertiary}
+    ForegroundPositive=${rgb c.smoothbrained.sage}
     ForegroundVisited=${rgb c.md3.secondary}
 
     [Colors:Header]
@@ -68,7 +68,7 @@ let
     ForegroundNegative=${rgb c.md3.error}
     ForegroundNeutral=${rgb c.md3.secondary}
     ForegroundNormal=${rgb c.md3.on_surface}
-    ForegroundPositive=${rgb c.md3.tertiary}
+    ForegroundPositive=${rgb c.smoothbrained.sage}
     ForegroundVisited=${rgb c.md3.secondary}
 
     [Colors:Header][Inactive]
@@ -82,7 +82,7 @@ let
     ForegroundNegative=${rgb c.md3.error}
     ForegroundNeutral=${rgb c.md3.secondary}
     ForegroundNormal=${rgb c.md3.on_surface}
-    ForegroundPositive=${rgb c.md3.tertiary}
+    ForegroundPositive=${rgb c.smoothbrained.sage}
     ForegroundVisited=${rgb c.md3.secondary}
 
     [Colors:Selection]
@@ -96,7 +96,7 @@ let
     ForegroundNegative=${rgb c.md3.error}
     ForegroundNeutral=${rgb c.md3.secondary}
     ForegroundNormal=${rgb c.md3.on_primary}
-    ForegroundPositive=${rgb c.md3.tertiary}
+    ForegroundPositive=${rgb c.smoothbrained.sage}
     ForegroundVisited=${rgb c.md3.secondary}
 
     [Colors:Tooltip]
@@ -110,7 +110,7 @@ let
     ForegroundNegative=${rgb c.md3.error}
     ForegroundNeutral=${rgb c.md3.secondary}
     ForegroundNormal=${rgb c.md3.on_surface}
-    ForegroundPositive=${rgb c.md3.tertiary}
+    ForegroundPositive=${rgb c.smoothbrained.sage}
     ForegroundVisited=${rgb c.md3.secondary}
 
     [Colors:View]
@@ -124,7 +124,7 @@ let
     ForegroundNegative=${rgb c.md3.error}
     ForegroundNeutral=${rgb c.md3.secondary}
     ForegroundNormal=${rgb c.md3.on_surface}
-    ForegroundPositive=${rgb c.md3.tertiary}
+    ForegroundPositive=${rgb c.smoothbrained.sage}
     ForegroundVisited=${rgb c.md3.secondary}
 
     [Colors:Window]
@@ -138,7 +138,7 @@ let
     ForegroundNegative=${rgb c.md3.error}
     ForegroundNeutral=${rgb c.md3.secondary}
     ForegroundNormal=${rgb c.md3.on_surface}
-    ForegroundPositive=${rgb c.md3.tertiary}
+    ForegroundPositive=${rgb c.smoothbrained.sage}
     ForegroundVisited=${rgb c.md3.secondary}
 
     [WM]

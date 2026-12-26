@@ -14,15 +14,16 @@ in
 rec {
   # ── Canonical color values (all hex lives here) ───────────────────────────
   smoothbrained = {
-    # Neutrals: the surface stack, darkest to lightest
+    # Neutrals: the surface stack, darkest to lightest. Both backgrounds
+    # are black, so the outlines carry the edges.
     black = "#000000"; # pure black
-    abyss = "#0e0e0e"; # near-black (darkest surface)
-    base = "#131313"; # near-black (main background)
-    shade = "#1b1b1b"; # near-black
-    dim = "#1f1f1f"; # near-black
-    muted = "#2a2a2a"; # dark gray
-    charcoal = "#303030"; # dark gray
-    graphite = "#393939"; # dark gray
+    abyss = "#000000"; # darkest surface
+    base = "#000000"; # main background
+    shade = "#0d0d0d"; # near-black
+    dim = "#131313"; # near-black
+    muted = "#202020"; # dark gray
+    charcoal = "#272727"; # dark gray
+    graphite = "#313131"; # dark gray
     slate = "#474747"; # dark gray
     gray = "#919191";
     ash = "#c6c6c6"; # light gray
@@ -70,9 +71,12 @@ rec {
     # Oranges
     orange = "#ff8800";
 
-    # Purples
-    purple = "#833c9f";
-    orchid = "#be67e1"; # light purple
+    # Purples, one hue
+    purple = "#7933c8";
+    orchid = "#ac76fd"; # light purple
+    lavender = "#dbcaff"; # pale purple
+    plum = "#471c77"; # dark purple
+    nightshade = "#130823"; # near-black purple
 
     # Cyans
     cyan = "#7ad3e0";
@@ -172,25 +176,26 @@ rec {
 
   # ── Terminal ANSI 16-color palette ────────────────────────────────────────
   dank16 = with smoothbrained; {
-    bg = base; # near-black (ANSI 0, black slot)
+    bg = base; # black (ANSI 0, black slot)
     red = red; # pinkish red (ANSI 1)
     green = green; # lime green (ANSI 2)
     tan = warm_tan; # warm tan (ANSI 3, yellow slot)
     amber = amber; # dark amber (ANSI 4, blue slot)
-    brown = brown; # warm brown (ANSI 5, magenta slot)
-    gold = gold; # gold (ANSI 6, cyan slot)
+    orchid = orchid; # light purple (ANSI 5, magenta slot)
+    bright = white; # white (ANSI 6, cyan slot)
     silver = warm_gray; # blue-tinted (ANSI 7, white slot)
     gray = cool_gray; # medium gray (ANSI 8, bright black)
     pink = pink; # bright pink (ANSI 9, bright red)
     bright_green = lime; # bright lime (ANSI 10, bright green)
     cream = warm_cream; # pale tan (ANSI 11, bright yellow)
     bright_gold = bright_gold; # bright gold (ANSI 12, bright blue)
-    warm_brown = rust; # rust (ANSI 13, bright magenta)
+    lavender = lavender; # lavender (ANSI 13, bright magenta)
     olive = olive; # olive (ANSI 14, bright cyan)
     white = white; # white (ANSI 15)
   };
 
   # ── MD3 semantic roles, referencing smoothbrained values ─────────────────
+  # Tertiary is purple, the accent for small spots such as graph lines and links.
   md3 = with smoothbrained; {
     background = base;
     error = salmon;
@@ -211,10 +216,10 @@ rec {
     on_secondary_fixed_variant = deep_umber;
     on_surface = silver;
     on_surface_variant = ash;
-    on_tertiary = dark_forest;
-    on_tertiary_container = mint;
-    on_tertiary_fixed = deep_forest;
-    on_tertiary_fixed_variant = forest;
+    on_tertiary = nightshade;
+    on_tertiary_container = lavender;
+    on_tertiary_fixed = nightshade;
+    on_tertiary_fixed_variant = plum;
     outline = gray;
     outline_variant = slate;
     primary = gold;
@@ -238,10 +243,10 @@ rec {
     surface_dim = base;
     surface_tint = gold;
     surface_variant = slate;
-    tertiary = sage;
-    tertiary_container = forest;
-    tertiary_fixed = mint;
-    tertiary_fixed_dim = sage;
+    tertiary = orchid;
+    tertiary_container = plum;
+    tertiary_fixed = lavender;
+    tertiary_fixed_dim = orchid;
   };
 
   # Strips the leading '#' from a hex color, for spicetify which uses bare hex

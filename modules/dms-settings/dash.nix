@@ -27,41 +27,19 @@
         id = "notifications";
       }
     ];
-    dashCards = [
-      {
-        col = 3;
-        h = 1;
-        id = "clock";
-        row = 0;
-        w = 2;
-      }
-      {
-        col = 5;
-        h = 1;
-        id = "weather";
-        row = 0;
-        w = 1;
-      }
-      {
-        col = 0;
-        h = 5;
-        id = "notifications";
-        row = 0;
-        w = 3;
-      }
-      {
-        col = 3;
-        h = 4;
-        id = "calendar";
-        row = 1;
-        w = 3;
-      }
-    ];
+    dashCards = (import ../../lib/dms.nix).dashCards null;
     dashOptions = {
       calendar = {
         weekends = true;
       };
+      overview = {
+        panelColumns = 8;
+      };
+      wallpaper = {
+        panelRows = 5;
+      };
       clock = {
+        seconds = false;
         weight = 900;
       };
       media = {

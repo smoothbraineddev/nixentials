@@ -1,4 +1,17 @@
 { config, lib, ... }:
+let
+  cfg = config.fastfetch;
+  type = m: m.type or m;
+  # Lines the modules print. Most print one, a second GPU or disk is not counted.
+  leadingBreaks = lib.lists.findFirstIndex (m: type m != "break") 0 cfg.modules;
+  trailingBreaks = lib.lists.findFirstIndex (m: type m != "break") 0 (lib.reverseList cfg.modules);
+  textLines =
+    lib.foldl' (n: m: n + (if type m == "colors" then 2 else 1)) 0 cfg.modules
+    - leadingBreaks
+    - trailingBreaks;
+  # The logo is about as high as wide, and a cell of JetBrains Mono is 7x16 px at size 9.
+  logoLines = cfg.logo.width * 4 / 9;
+in
 {
   options.fastfetch.logo = lib.mkOption {
     type = lib.types.attrs;
@@ -6,14 +19,23 @@
     # info column lines up at any font size. A pre-rendered sixel needs a hand-tuned height.
     default = {
       type = "sixel";
-      source = "${../../icons/nix-logo-gold.png}";
+      source = "${../../icons/nix-logo-white.png}";
       width = 45;
+      # Centered between the first text column and the stats. WezTerm's 5px of window padding is
+      # left out, since all text has it.
       padding = {
-        top = 2;
-        left = 2;
+        left = 4;
         right = 4;
       };
     };
+  };
+
+  options.fastfetch.logoTop = lib.mkOption {
+    type = lib.types.ints.unsigned;
+    # Half of the lines that the text is longer than the logo, rounded up
+    default = leadingBreaks + lib.max 0 ((textLines - logoLines + 1) / 2);
+    defaultText = "centers the logo next to the text";
+    description = "Empty lines above the logo. A shorter text moves down instead.";
   };
 
   options.fastfetch.modules = lib.mkOption {
@@ -59,15 +81,19 @@
 
   options.fastfetch.display = lib.mkOption {
     type = lib.types.attrs;
-    default = { };
+    default.color.title = "magenta"; # the palette's purple
     description = "fastfetch's display section, such as the key and title colors.";
   };
 
   config.xdg.configFile."fastfetch/config.jsonc".text = builtins.toJSON (
     {
-      logo = config.fastfetch.logo;
-      modules = config.fastfetch.modules;
+      logo = cfg.logo // {
+        padding = cfg.logo.padding // {
+          top = cfg.logoTop;
+        };
+      };
+      modules = lib.replicate (lib.max 0 ((logoLines - textLines) / 2)) "break" ++ cfg.modules;
     }
-    // lib.optionalAttrs (config.fastfetch.display != { }) { display = config.fastfetch.display; }
+    // lib.optionalAttrs (cfg.display != { }) { display = cfg.display; }
   );
 }

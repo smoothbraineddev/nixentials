@@ -20,9 +20,9 @@ in
   ];
 
   programs.zsh.shellAliases = shared // {
-    # Clear, then fastfetch with an empty line above and below, so the logo does not touch
-    # the prompt. ./zsh.nix runs it at startup.
-    c = "clear; (( $+commands[fastfetch] )) && { echo; fastfetch; echo; }";
+    # Clear, then fastfetch with an empty line below, so the logo does not touch the prompt.
+    # ./zsh.nix runs it at startup.
+    c = "clear; (( $+commands[fastfetch] )) && { fastfetch; echo; }";
     x = "extract";
 
     ls = "eza";

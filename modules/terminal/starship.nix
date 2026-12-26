@@ -1,10 +1,31 @@
 { ... }:
 let
   c = import ../../lib/colors.nix;
-  r_arrow = "";
-  l_arrow = "";
-  r_round = "";
-  l_round = "";
+  # The edges between segments, slanted like the cut window corners
+  r_edge = ""; # U+E0B8, the arrow is U+E0B0
+  l_edge = ""; # U+E0BE, the arrow is U+E0B2
+  # The end of the left prompt, before the cursor
+  arrow = ""; # U+E0B0
+
+  # The muted gruvbox segments with a yellow directory
+  gruvbox = {
+    ends = c.smoothbrained.warm_gray; # os and time
+    on_ends = c.gruvbox.bg;
+    dir = c.gruvbox.yellow;
+    on_dir = c.smoothbrained.white;
+    git = c.gruvbox.aqua;
+    on_git = c.smoothbrained.white;
+    lang = c.gruvbox.blue; # languages and nix shells
+    on_lang = c.smoothbrained.white;
+    env = c.smoothbrained.cool_gray; # direnv, docker and the duration
+    on_env = c.smoothbrained.white;
+    docker = c.gruvbox.bright_blue;
+    back = c.smoothbrained.black; # status, host and VM name
+    host = c.gruvbox.yellow;
+    ok = c.gruvbox.green;
+    bad = c.gruvbox.red;
+    odd = c.gruvbox.orange;
+  };
 in
 {
   programs.starship = {
@@ -13,35 +34,31 @@ in
     settings = {
       "$schema" = "https://starship.rs/config-schema.json";
 
-      format = "[${l_round}](color_light)$os[${r_arrow}](bg:color_yellow fg:color_light)$directory[${r_arrow}](fg:color_yellow bg:color_aqua)$git_branch$git_status[${r_arrow}](fg:color_aqua bg:color_blue)$c$cpp$rust$golang$nodejs$php$java$kotlin$haskell$python\${env_var.IN_NIX_SHELL}[${r_arrow}](fg:color_blue bg:color_gray)$direnv$docker_context[${r_arrow}](fg:color_gray) ";
-      right_format = "[${l_round}](color_black)$status$hostname\${env_var.VMSHELL_NAME}[${l_arrow}](bg:color_black fg:color_gray)$cmd_duration[${l_arrow}](bg:color_gray fg:color_light)$time[${r_round}](color_light)";
+      format = "$os[${r_edge}](fg:ends bg:dir)$directory[${r_edge}](fg:dir bg:git)$git_branch$git_status[${r_edge}](fg:git bg:lang)$c$cpp$rust$golang$nodejs$php$java$kotlin$haskell$python\${env_var.IN_NIX_SHELL}[${r_edge}](fg:lang bg:env)$direnv$docker_context[${arrow}](fg:env) ";
+      right_format = "$status$hostname\${env_var.VMSHELL_NAME}[${l_edge}](fg:env bg:back)$cmd_duration[${l_edge}](fg:ends bg:env)$time";
       add_newline = false;
       # The default 500 ms is too short for a first `rustc --version` in a fresh dev shell.
       command_timeout = 2000;
 
       line_break.disabled = false;
 
-      palette = "smoothbrained";
-
-      palettes.smoothbrained = {
-        color_black = c.smoothbrained.black;
-        color_white = c.smoothbrained.white;
-        color_gray = c.smoothbrained.cool_gray;
-        color_light = c.smoothbrained.warm_gray;
-        color_darkest = c.gruvbox.bg;
-        color_blue = c.gruvbox.blue;
-        color_aqua = c.gruvbox.aqua;
-        color_green = c.gruvbox.green;
-        color_orange = c.gruvbox.orange;
-        color_purple = c.smoothbrained.purple;
-        color_red = c.gruvbox.red;
-        color_yellow = c.gruvbox.yellow;
+      palette = "black_ice";
+      palettes = {
+        inherit gruvbox;
+        # A violet directory, and its yellow for git. The SSH host name is gold. The ends match the
+        # terminal's text and the focus ring.
+        black_ice = gruvbox // {
+          ends = c.md3.on_surface;
+          dir = c.gruvbox.violet;
+          git = c.gruvbox.yellow;
+          host = c.smoothbrained.gold;
+        };
       };
 
       os = {
         disabled = false;
-        style = "bg:color_light fg:color_darkest";
-        format = "[$symbol ]($style)";
+        style = "bg:ends fg:on_ends";
+        format = "[ $symbol ]($style)";
         symbols = {
           NixOS = "";
           Arch = "󰣇";
@@ -54,7 +71,7 @@ in
       };
 
       directory = {
-        style = "fg:color_white bg:color_yellow";
+        style = "fg:on_dir bg:dir";
         format = "[  $path ]($style)";
         truncation_length = 3;
         truncation_symbol = "…/";
@@ -62,74 +79,74 @@ in
 
       git_branch = {
         symbol = "";
-        style = "bg:color_aqua";
-        format = "[[ $symbol $branch ](fg:color_white bg:color_aqua)]($style)";
+        style = "bg:git";
+        format = "[[ $symbol $branch ](fg:on_git bg:git)]($style)";
       };
 
       git_status = {
-        style = "bg:color_aqua";
+        style = "bg:git";
         ahead = "⇡\${count}";
         diverged = "⇕⇡\${ahead_count}⇣\${behind_count}";
         behind = "⇣\${count}";
-        format = "[[($all_status $ahead_behind)](fg:color_white bg:color_aqua)]($style)";
+        format = "[[($all_status $ahead_behind)](fg:on_git bg:git)]($style)";
       };
 
       nodejs = {
         symbol = "";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
       c = {
         symbol = " ";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
       cpp = {
         symbol = " ";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
       rust = {
         symbol = "";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
       golang = {
         symbol = "";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
       php = {
         symbol = "";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
       java = {
         symbol = "";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
       kotlin = {
         symbol = "";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
       haskell = {
         symbol = "";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
       python = {
         symbol = "";
-        style = "bg:color_blue";
-        format = "[[ $symbol( $version) ](fg:color_white bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol( $version) ](fg:on_lang bg:lang)]($style)";
       };
 
       direnv = {
         disabled = false;
         symbol = "󰲋 ";
-        style = "bg:color_gray";
-        format = "[[ $symbol$loaded/$allowed ](fg:color_white bg:color_gray)]($style)";
+        style = "bg:env";
+        format = "[[ $symbol$loaded/$allowed ](fg:on_env bg:env)]($style)";
         allowed_msg = "✓";
         not_allowed_msg = "?";
         denied_msg = "✗";
@@ -139,48 +156,48 @@ in
 
       docker_context = {
         symbol = "";
-        style = "bg:color_gray";
-        format = "[[ $symbol( $context) ](fg:#83a598 bg:color_gray)]($style)";
+        style = "bg:env";
+        format = "[[ $symbol( $context) ](fg:docker bg:env)]($style)";
       };
 
       hostname = {
         ssh_only = true;
         ssh_symbol = "@";
-        style = "bg:color_black";
-        format = "[[ $ssh_symbol$hostname ](fg:color_yellow bg:color_black)]($style)";
+        style = "bg:back";
+        format = "[[ $ssh_symbol$hostname ](fg:host bg:back)]($style)";
       };
 
       status = {
         disabled = false;
         format = "$symbol";
-        symbol = "[✗ ](bold fg:color_red bg:color_black)";
-        success_symbol = "[✓ ](bold fg:color_green bg:color_black)";
-        sigint_symbol = "[INT ✗ ](bold fg:color_red bg:color_black)";
-        not_found_symbol = "[? ](bold fg:color_orange bg:color_black)";
+        symbol = "[✗ ](bold fg:bad bg:back)";
+        success_symbol = "[✓ ](bold fg:ok bg:back)";
+        sigint_symbol = "[INT ✗ ](bold fg:bad bg:back)";
+        not_found_symbol = "[? ](bold fg:odd bg:back)";
       };
 
       cmd_duration = {
         disabled = false;
         min_time = 2000;
-        format = "[ took $duration  ](fg:color_white bg:color_gray)";
+        format = "[ took $duration  ](fg:on_env bg:env)";
         show_milliseconds = false;
       };
 
       time = {
         disabled = false;
         time_format = "%R";
-        style = "bg:color_gray";
-        format = "[[ at $time  ](fg:color_darkest bg:color_light)]($style)";
+        style = "bg:ends";
+        format = "[[ at $time  ](fg:on_ends bg:ends)]($style)";
       };
 
       character = {
         disabled = false;
-        success_symbol = "[❯](bold fg:color_green)";
-        error_symbol = "[❯](bold fg:color_red)";
-        vimcmd_symbol = "[❮](bold fg:color_green)";
-        vimcmd_replace_one_symbol = "[❮](bold fg:color_purple)";
-        vimcmd_replace_symbol = "[❮](bold fg:color_purple)";
-        vimcmd_visual_symbol = "[❮](bold fg:color_yellow)";
+        success_symbol = "[❯](bold fg:ok)";
+        error_symbol = "[❯](bold fg:bad)";
+        vimcmd_symbol = "[❮](bold fg:ok)";
+        vimcmd_replace_one_symbol = "[❮](bold fg:on_env)";
+        vimcmd_replace_symbol = "[❮](bold fg:on_env)";
+        vimcmd_visual_symbol = "[❮](bold fg:host)";
       };
 
       # Set only inside vmshell VMs, so the host never shows this segment.
@@ -188,15 +205,15 @@ in
       # the VM's own color; the yellow is a fallback.
       env_var.VMSHELL_NAME = {
         variable = "VMSHELL_NAME";
-        style = "bg:color_black";
-        format = "[[ vm:$env_value ](fg:color_yellow bg:color_black)]($style)";
+        style = "bg:back";
+        format = "[[ vm:$env_value ](fg:host bg:back)]($style)";
       };
 
       env_var.IN_NIX_SHELL = {
         symbol = "";
         variable = "IN_NIX_SHELL";
-        style = "bg:color_blue";
-        format = "[[ $symbol $env_value ](bg:color_blue)]($style)";
+        style = "bg:lang";
+        format = "[[ $symbol $env_value ](fg:on_lang bg:lang)]($style)";
       };
 
     };

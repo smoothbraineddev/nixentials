@@ -10,5 +10,7 @@
     batteryLockTimeout = 295;
     batterySuspendTimeout = 900;
     batteryNotifyLow = true;
+    batteryPopoutStyle = "card";
+    batteryPopoutPowerStyle = "segments";
   };
 }

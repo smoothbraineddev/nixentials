@@ -6,6 +6,7 @@
 #
 let
   firefox = import ./firefox.nix;
+  c = import ./colors.nix;
 
   prefs = {
     core = {
@@ -44,7 +45,7 @@ let
 
       # Better Find Bar
       "theme-better_find_bar-enable_custom_background" = true;
-      "theme.better_find_bar.custom_background" = "#0e0e0e";
+      "theme.better_find_bar.custom_background" = c.smoothbrained.abyss;
       "theme.better_find_bar.hide_find_status" = false;
       "theme.better_find_bar.hide_found_matches" = false;
       "theme.better_find_bar.hide_highlight" = "not_hide";

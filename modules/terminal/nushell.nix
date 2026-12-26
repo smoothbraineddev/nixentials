@@ -37,6 +37,8 @@
         { name: "alt_l" modifier: "alt" keycode: "char_l" mode: ["vi_insert", "vi_normal"] event: { edit: MoveRight } }
         { name: "alt_k" modifier: "alt" keycode: "char_k" mode: ["vi_insert", "vi_normal"] event: { send: Up } }
         { name: "alt_j" modifier: "alt" keycode: "char_j" mode: ["vi_insert", "vi_normal"] event: { send: Down } }
+        # c is defined below
+        { name: "clear" modifier: "control" keycode: "char_l" mode: ["emacs", "vi_insert", "vi_normal"] event: { send: executehostcommand cmd: "c" } }
       ])
 
       $env.config.show_banner = false
@@ -56,7 +58,7 @@
 
       # Shortcuts matching zsh aliases, defined as commands since nushell
       # aliases can't contain semicolons
-      def c    [] { clear; print ""; fastfetch; print "" }
+      def c    [] { clear; fastfetch; print "" }
 
       # Cargo wrapper: add pedantic+nursery flags to clippy invocations
       def --wrapped cargo [...rest] {

@@ -1,156 +1,48 @@
 { lib, ... }:
+let
+  tile =
+    col: row: w: id: extra:
+    {
+      inherit
+        col
+        row
+        w
+        id
+        ;
+      enabled = true;
+      h = 1;
+    }
+    // extra;
+  small.small = true;
+in
 {
   programs.dank-material-shell.settings = lib.mapAttrsRecursive (_: lib.mkDefault) {
+    controlCenterColumns = 8;
     controlCenterWidgets = [
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "user";
-        row = 0;
-        w = 5;
-      }
-      {
-        col = 5;
-        enabled = true;
-        h = 1;
-        id = "settings";
-        row = 0;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 6;
-        enabled = true;
-        h = 1;
-        id = "lock";
-        row = 0;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 7;
-        enabled = true;
-        h = 1;
-        id = "power";
-        row = 0;
-        small = true;
-        w = 1;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "volumeSlider";
-        row = 1;
-        w = 4;
-      }
-      {
-        col = 4;
-        enabled = true;
-        h = 1;
-        id = "brightnessSlider";
-        row = 1;
-        w = 4;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "wifi";
-        row = 2;
-        w = 4;
-      }
-      {
-        col = 4;
-        enabled = true;
-        h = 1;
-        id = "bluetooth";
-        row = 2;
-        w = 4;
-      }
-      {
-        col = 4;
-        enabled = true;
-        h = 1;
-        id = "audioOutput";
-        row = 3;
-        w = 4;
-      }
-      {
-        col = 4;
-        enabled = true;
-        h = 1;
-        id = "audioInput";
-        row = 4;
-        w = 4;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "colorPicker";
-        row = 4;
-        w = 4;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "idleInhibitor";
-        row = 5;
-        w = 4;
-      }
-      {
-        col = 4;
-        enabled = true;
-        h = 1;
-        id = "doNotDisturb";
-        row = 5;
-        w = 4;
-      }
-      {
-        col = 4;
-        enabled = true;
-        h = 1;
-        id = "nightMode";
-        row = 6;
-        w = 4;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "battery";
-        row = 6;
-        w = 4;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "builtin_vpn";
-        row = 3;
-        w = 4;
-      }
-      {
-        col = 0;
-        enabled = true;
-        h = 1;
-        id = "runningApps";
-        row = 7;
-        small = true;
-        w = 7;
-      }
-      {
-        col = 7;
-        enabled = true;
-        h = 1;
-        id = "edit";
-        row = 7;
-        small = true;
-        w = 1;
-      }
+      (tile 0 0 4 "user" { shape = "circle"; })
+      (tile 4 0 1 "airplaneMode" { })
+      (tile 5 0 1 "settings" small)
+      (tile 6 0 1 "lock" small)
+      (tile 7 0 1 "power" small)
+      (tile 0 1 4 "brightnessSlider" small)
+      (tile 4 1 4 "volumeSlider" small)
+      (tile 0 2 3 "wifi" { })
+      (tile 3 2 1 "builtin_vpn" { })
+      (tile 4 2 4 "bluetooth" { })
+      (tile 0 3 4 "screenshot" { })
+      (tile 4 3 4 "audioOutput" { })
+      (tile 0 4 4 "colorPicker" { })
+      (tile 4 4 4 "audioInput" { })
+      (tile 0 5 4 "nightMode" { })
+      (tile 4 5 4 "doNotDisturb" { })
+      (tile 0 6 4 "diskUsage" {
+        instanceId = "disk-root";
+        mountPath = "/";
+        showMountPath = true;
+      })
+      (tile 4 6 4 "idleInhibitor" { })
+      (tile 0 7 7 "runningApps" small)
+      (tile 7 7 1 "edit" { })
     ];
   };
 }

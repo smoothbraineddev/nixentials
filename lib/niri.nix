@@ -235,9 +235,16 @@ let
     # Global defaults
     defaults = [
       {
-        geometry-corner-radius = cornerRadius 12.0;
+        # Two opposite corners cut at 45 degrees. That takes patches/niri-cut-corners.patch
+        # (nixosModules.session); without it niri rounds them.
+        geometry-corner-radius = {
+          top-left = 0.0;
+          top-right = 12.0;
+          bottom-right = 0.0;
+          bottom-left = 12.0;
+        };
         clip-to-geometry = true;
-        # Clients draw square corners and no shadows, so the rounding above is the only one.
+        # Clients draw square corners and no shadows, so the cuts above are the only ones.
         tiled-state = true;
         draw-border-with-background = false;
       }
@@ -255,7 +262,8 @@ let
     wezterm = [
       {
         matches = [ { app-id = "^org\\.wezfurlong\\.wezterm$"; } ];
-        default-column-width.fixed = 762;
+        # 109 cells of 7px, so that the right prompt ends at the window border
+        default-column-width.fixed = 763;
         draw-border-with-background = false;
         opacity = 0.9;
       }

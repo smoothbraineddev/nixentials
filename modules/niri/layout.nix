@@ -10,7 +10,7 @@
       preset-column-widths = [
         { fixed = 369; }
         { fixed = 420; }
-        { fixed = 762; }
+        { fixed = 763; }
         { proportion = 0.20; }
         { proportion = 0.25; }
         { proportion = 0.33333; }
@@ -33,7 +33,10 @@
 
       default-column-width.proportion = 0.5;
 
-      focus-ring.enable = false;
+      focus-ring = {
+        enable = true;
+        width = 2;
+      };
 
       border.enable = false;
 

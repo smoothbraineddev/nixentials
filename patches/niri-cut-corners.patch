@@ -1,0 +1,31 @@
+Cut window corners at 45 degrees instead of rounding them. geometry-corner-radius becomes the
+size of the cut, still per corner, and a corner of 0 stays square. The focus ring and the border
+follow the cut.
+
+--- a/src/render_helpers/shaders/border.frag
++++ b/src/render_helpers/shaders/border.frag
+@@ -213,7 +213,10 @@
+ void main() {
+     vec3 coords_geo = input_to_geo * vec3(niri_v_coords, 1.0);
+     vec4 color = gradient_color(coords_geo.xy);
+-    color = color * niri_rounding_alpha(coords_geo.xy, geo_size, outer_radius);
++    // The radius grows by the full border width, as concentric arcs need. Parallel cuts only
++    // need 2 - sqrt(2) of it, or the border would be thinner across the corner.
++    vec4 outer_cut = max(outer_radius - vec4(border_width * 0.41421356), 0.0);
++    color = color * niri_rounding_alpha(coords_geo.xy, geo_size, outer_cut);
+ 
+     if (border_width > 0.0) {
+         coords_geo -= vec3(border_width);
+--- a/src/render_helpers/shaders/rounding_alpha.frag
++++ b/src/render_helpers/shaders/rounding_alpha.frag
+@@ -18,7 +18,9 @@
+         return 1.0;
+     }
+ 
+-    float dist = distance(coords, center);
++    // Cut the corner at 45 degrees, along the line between the two ends of the arc.
++    vec2 from_center = abs(coords - center);
++    float dist = radius + (from_center.x + from_center.y - radius) * 0.70710678;
+ 
+     // Manual smoothstep() between radius - half_px and radius + half_px
+     // to avoid a division in clamp().

@@ -1,7 +1,8 @@
 # DMS config shipped as data. The dms-settings module sets barConfigs to [ bar ],
-# dockConfigs to [ dock ] and lockScreenWidgetInstances to lockScreenWidgets, and a
-# consumer replaces each list whole, so this is what a consumer builds its own bars,
-# docks and lock screen from, with `bar // { ... }`, `dock // { ... }` and `map`.
+# dockConfigs to [ dock ], dashCards to dashCards null and lockScreenWidgetInstances to
+# lockScreenWidgets, and a consumer replaces each list whole, so this is what a consumer builds
+# its own bars, docks, dash and lock screen from, with `bar // { ... }`, `dock // { ... }`,
+# `dashCards "gpu:<PCI address>"` and `map`.
 {
   bar = {
     autoHide = false;
@@ -22,6 +23,7 @@
     gothCornersEnabled = false;
     hoverPopoutDelay = 150;
     hoverPopouts = true;
+    batteryColorMode = "lowcharging";
     id = "default";
     innerPadding = 4;
     island = true;
@@ -59,6 +61,10 @@
         enabled = false;
         id = "notifications";
       }
+      {
+        enabled = true;
+        id = "privacy";
+      }
     ];
     islandHoverCloseDelay = 150;
     islandHoverOpenDelay = 150;
@@ -77,12 +83,29 @@
     islandSatelliteBackground = false;
     islandSatelliteGap = 0;
     islandSatelliteGothCorners = false;
-    islandSatellitePosition = "edges";
+    islandSatellitePosition = "island";
     islandSystemOsd = true;
     leftWidgets = [
       {
         enabled = true;
+        id = "appsDock";
+        runningAppsCompactMode = true;
+        appsDockEnlargeOnHover = true;
+        appsDockIconSizePercentage = 100;
+      }
+      {
+        enabled = true;
         id = "workspaceSwitcher";
+        workspaceIndicatorCompact = true;
+        workspaceFocusedBorderColor = "primary";
+        workspaceFocusedBorderEnabled = true;
+        workspaceFocusedBorderThickness = 1;
+      }
+      # Room above the island. islandSatelliteGap would add it below as well.
+      {
+        enabled = true;
+        id = "spacer";
+        size = 5;
       }
     ];
     maximizeDetection = true;
@@ -98,33 +121,13 @@
       {
         enabled = true;
         id = "systemTray";
+        overflowMode = "section";
+        trayUseInlineExpansion = true;
       }
       # Takes no space unless Caps Lock is on.
       {
         enabled = true;
         id = "capsLockIndicator";
-      }
-      {
-        enabled = true;
-        id = "sysmon";
-        metrics = [
-          {
-            device = "memory";
-            vals = [ "used" ];
-          }
-        ];
-        popout = "processes";
-      }
-      {
-        enabled = true;
-        id = "sysmon";
-        metrics = [
-          {
-            device = "cpu";
-            vals = [ "temp" ];
-          }
-        ];
-        popout = "processes";
       }
       {
         enabled = true;
@@ -139,13 +142,30 @@
       }
       {
         enabled = true;
-        id = "controlCenterButton";
-        showMicPercent = true;
+        id = "sysmon";
+        metrics = [
+          {
+            device = "memory";
+            vals = [ "used" ];
+          }
+        ];
+        popout = "processes";
       }
       {
-        batteryDirection = "vertical";
+        enabled = true;
+        id = "controlCenterButton";
+        showAudioIcon = false;
+        showDoNotDisturbIcon = true;
+        showIdleInhibitorIcon = true;
+        showPrinterIcon = true;
+      }
+      {
         enabled = true;
         id = "battery";
+        batteryStyle = "icon";
+        batteryDirection = "vertical";
+        showBatteryPercentOnlyOnBattery = true;
+        showBatteryPowerCharging = true;
       }
     ];
     screenPreferences = [
@@ -173,7 +193,8 @@
     widgetTransparency = 1;
     islandRouteNotificationCenter = "island";
     islandRouteControlCenter = "bar";
-    islandRouteDash = "island";
+    # The dash opens as the popout with its tabs instead of the island's overview.
+    islandRouteDash = "bar";
     islandRouteMedia = "island";
     islandRouteWallpaper = "island";
     islandRouteWeather = "island";
@@ -189,6 +210,7 @@
     id = "dock";
     name = "Dock";
     enabled = true;
+    notch = false;
     screenPreferences = [
       "all"
     ];
@@ -198,8 +220,8 @@
     taskbarAlign = "center";
     widgetExpansion = "inline";
     iconSize = 32;
-    spacing = 8;
-    itemSpacing = 8;
+    spacing = 4;
+    itemSpacing = 4;
     margin = 8;
     bottomGap = 0;
     transparency = 0;
@@ -209,13 +231,16 @@
     useOverlayLayer = true;
     editOnRightClick = false;
     showEditWidgetsInContextMenu = true;
-    middleClickAction = "close";
+    # Opens a new window instead of closing one
+    middleClickAction = "launch";
     showOnFullscreen = true;
     openOnOverview = true;
     groupByApp = true;
     separatePinnedAndRunningApps = false;
     restoreSpecialWorkspaceOnClick = false;
-    isolateDisplays = false;
+    # Lists only the windows on the dock's own screen, so a pinned app with no window there launches
+    # a new one, even with windows elsewhere (ApplicationStrip.qml in the package).
+    isolateDisplays = true;
     indicatorStyle = "circle";
     borderEnabled = false;
     borderColor = "surfaceText";
@@ -260,6 +285,82 @@
       }
     ];
   };
+
+  # The dash overview. gpu is the GPU's device key, "gpu:" and its PCI address as dgop's busId
+  # reports it. DMS has no key for "any GPU", so null puts the network there.
+  dashCards =
+    gpu:
+    let
+      # A system monitor card with the graphs layout, two columns wide. The dash mirrors its columns
+      # by the bar's side, so the last columns are the ones toward the middle of the screen.
+      graph = row: name: device: vals: config: {
+        id = "sysmon";
+        instanceId = "graph-${name}";
+        col = 6;
+        inherit row;
+        w = 2;
+        h = 1;
+        config = {
+          layout = "graphs";
+          legend = "inline";
+          metrics = [
+            {
+              inherit device vals;
+              graph = false;
+              on = true;
+            }
+          ];
+        }
+        // config;
+      };
+    in
+    [
+      {
+        id = "clock";
+        col = 3;
+        row = 0;
+        w = 2;
+        h = 1;
+      }
+      {
+        id = "weather";
+        col = 5;
+        row = 0;
+        w = 1;
+        h = 1;
+      }
+      {
+        id = "notifications";
+        col = 0;
+        row = 0;
+        w = 3;
+        h = 5;
+      }
+      {
+        id = "calendar";
+        col = 3;
+        row = 1;
+        w = 3;
+        h = 4;
+      }
+      (graph 0 "cpu" "cpu" [ "usage" ] { style = "graph"; })
+      (graph 1 "memory" "memory" [ "used" ] { })
+      (
+        if gpu == null then
+          graph 2 "net" "net" [ "down" "up" ] { style = "graph"; }
+        else
+          graph 2 "gpu" gpu [ "usage" ] { style = "graph"; }
+      )
+      (graph 3 "disk" "disk" [ "space" ] { style = "graph"; })
+      {
+        id = "wellbeing";
+        col = 6;
+        row = 4;
+        w = 2;
+        h = 1;
+      }
+    ];
+
   lockScreenWidgets = [
     {
       config = {

@@ -5,9 +5,10 @@ let
     primary = c.md3.primary;
     outline = c.md3.outline;
     urgent = c.md3.error;
-    focusRing = c.md3.surface_container_lowest;
+    focusRing = c.md3.on_surface; # the terminal's text color
+    tab = c.md3.tertiary;
     shadow = "${c.md3.shadow}70";
-    insertHint = "${c.md3.primary}80";
+    insertHint = "${c.md3.tertiary}80";
   };
 in
 {
@@ -24,7 +25,7 @@ in
     };
 
     tab-indicator = {
-      active.color = colors.primary;
+      active.color = colors.tab;
       inactive.color = colors.outline;
       urgent.color = colors.urgent;
     };

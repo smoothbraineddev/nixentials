@@ -142,10 +142,16 @@
         add-zsh-hook precmd _devshell_precmd
       ''
 
-      # Startup, as the last lines of .zshrc, after the aliases, so it can run the c alias. Not in
-      # dev shells or over SSH, where only the prompt changes. An if, because c expands to
-      # several commands and `&& c` would only guard the first.
-      (lib.mkOrder 2000 "if [[ -z $IN_NIX_SHELL && -z $SSH_CONNECTION ]]; then c; fi")
+      # The last lines of .zshrc, after the aliases, so they can use the c alias. Ctrl+L runs it and
+      # keeps the typed command. zsh runs widgets without a stdin, so fastfetch gets the terminal.
+      # At startup c does not run in dev shells or over SSH, where only the prompt changes. An if,
+      # because c expands to several commands and `&& c` would only guard the first.
+      (lib.mkOrder 2000 ''
+        _clear_with_alias() { zle -I; { c } <$TTY; zle reset-prompt; }
+        zle -N clear-screen _clear_with_alias
+
+        if [[ -z $IN_NIX_SHELL && -z $SSH_CONNECTION ]]; then c; fi
+      '')
     ];
   };
 }
