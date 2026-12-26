@@ -2,10 +2,13 @@
 {
   imports = [
     ./aliases.nix
+    ./bat.nix
     ./broot.nix
+    ./btop.nix
     ./colortest.nix
     ./fastfetch.nix
     ./gelp.nix
+    ./glow.nix
     ./linked-repos.nix
     ./nushell.nix
     ./starship.nix

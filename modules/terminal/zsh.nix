@@ -28,6 +28,22 @@
       "--layout=reverse"
       "--info=inline"
     ];
+    # ANSI slots, so a VM's tinted palette applies here too
+    colors = {
+      fg = "-1";
+      bg = "-1";
+      hl = "5";
+      "fg+" = "15";
+      "bg+" = "0";
+      "hl+" = "13";
+      border = "4";
+      prompt = "3";
+      pointer = "3";
+      marker = "2";
+      spinner = "5";
+      info = "8";
+      header = "4";
+    };
     fileWidget.command = "fd --type f --hidden --follow --exclude .git";
     changeDirWidget.command = "fd --type d --hidden --follow --exclude .git";
   };
