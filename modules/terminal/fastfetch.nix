@@ -81,7 +81,7 @@ in
 
   options.fastfetch.display = lib.mkOption {
     type = lib.types.attrs;
-    default.color.title = "magenta"; # the palette's purple
+    default.color.title = "blue"; # violet in the palette
     description = "fastfetch's display section, such as the key and title colors.";
   };
 

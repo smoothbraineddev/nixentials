@@ -3,6 +3,7 @@
   imports = [
     ./aliases.nix
     ./broot.nix
+    ./colortest.nix
     ./fastfetch.nix
     ./gelp.nix
     ./linked-repos.nix
