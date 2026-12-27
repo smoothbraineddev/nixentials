@@ -7,9 +7,12 @@
 let
   cfg = config.fastfetch;
   c = (import ../../lib/colors.nix).smoothbrained;
-  # The white logo in the primary color, which keeps the shading at the folds
+  # The white logo in the primary color, which keeps the shading at the folds. The transparent
+  # margins move it by less than a cell, see `width` below.
   logo = pkgs.runCommand "nix-logo.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-    magick ${../../icons/nix-logo-white.png} -channel RGB +level-colors 'black,${c.gold}' $out
+    magick ${../../icons/nix-logo-white.png} -background none \
+      -gravity west -splice 5x0 -gravity east -splice 2x0 \
+      -channel RGB +level-colors 'black,${c.gold}' $out
   '';
   type = m: m.type or m;
   # Lines the modules print. Most print one, a second GPU or disk is not counted.
@@ -30,11 +33,11 @@ in
     default = {
       type = "sixel";
       source = "${logo}";
-      width = 45;
-      # Centered between the first text column and the stats. WezTerm's 5px of window padding is
-      # left out, since all text has it.
+      # Centered between the window's edge and the stats. WezTerm's 5px of padding, 3 cells and
+      # the image's 5px margin are on the left, its 2px margin and 4 cells on the right.
+      width = 46;
       padding = {
-        left = 4;
+        left = 3;
         right = 4;
       };
     };
