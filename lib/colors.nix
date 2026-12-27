@@ -34,28 +34,28 @@ rec {
     pewter = "#6d6d6d"; # medium gray, for comments
     warm_gray = "#abb2bf"; # blue-tinted light gray
 
-    # Golds / primary palette
-    gold = "#f2bf48"; # primary gold
-    bright_gold = "#f5cf89";
-    pale_gold = "#ffdf9e"; # pale gold / cream
-    source = "#f6bb19"; # source amber
-    amber = "#b38723"; # dark amber
-    umber = "#795900"; # dark umber
-    bronze = "#5b4300";
+    # Yellows, one hue: the primary and its shades
+    gold = "#fcf430"; # the yellow of David's jacket in Edgerunners, the primary
+    bright_gold = "#fff872";
+    pale_gold = "#fffcb8"; # pale yellow
+    source = "#f5ec20"; # the source color for matugen
+    amber = "#c9c227"; # darker yellow
+    umber = "#787318"; # dark yellow
+    bronze = "#4a470f";
 
-    # Warm tones: creams, tans, browns
-    cream = "#f5e0bb"; # warm cream
-    warm_cream = "#e8c497"; # pale tan
-    tan = "#d8c4a0";
-    warm_tan = "#dbb07b";
-    dark_brown = "#3f2e00"; # very dark brown
-    dark_sepia = "#3b2f15";
-    espresso = "#261a00";
-    deep_espresso = "#241a04";
-    deep_umber = "#52452a";
-    brown = "#b5964f"; # warm brown
-    rust = "#a26f39";
-    olive = "#877836";
+    # Muted tones of the same yellow
+    cream = "#f6f4c8"; # pale cream
+    warm_cream = "#fffa8c"; # light yellow
+    tan = "#d3d1a3";
+    warm_tan = "#f2ec5c"; # soft yellow
+    dark_brown = "#302e08"; # near-black yellow
+    dark_sepia = "#2e2d14";
+    espresso = "#1d1c05";
+    deep_espresso = "#1c1b0a";
+    deep_umber = "#454426";
+    brown = "#b5af3a";
+    rust = "#9c9528";
+    olive = "#878238";
 
     # Reds / pinks / errors
     red = "#ff005b"; # neon red, from beans
@@ -109,7 +109,7 @@ rec {
 
   # Syntax highlighting palette for Helix, Zed, bat and glow. The names are those of Helix's
   # beans theme, a jellybeans variant, and the values are neon ones from above. Functions are
-  # gold, so strings are green: beans' own string color is too close to the gold.
+  # yellow, so strings are green: beans' own string color is too close to the primary.
   beans = with smoothbrained; {
     yellow = gold;
     light_yellow = silver;
@@ -203,7 +203,7 @@ rec {
     gray = cool_gray; # medium gray (ANSI 8, bright black)
     pink = pink; # neon pink (ANSI 9, bright red)
     bright_green = lime; # bright lime (ANSI 10, bright green)
-    cream = warm_cream; # pale tan (ANSI 11, bright yellow)
+    cream = warm_cream; # light yellow (ANSI 11, bright yellow)
     bright_violet = bright_violet; # light violet (ANSI 12, bright blue)
     pale_magenta = pale_magenta; # pale magenta (ANSI 13, bright magenta)
     cyan = cyan; # neon cyan (ANSI 14, bright cyan)
