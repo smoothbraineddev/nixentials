@@ -43,7 +43,7 @@ in
       palette = "black_ice";
       palettes = {
         inherit gruvbox;
-        # The palette's own neon colors: purple directory, yellow git, cyan languages. The ends match
+        # The palette's own colors: purple directory, gold git, cyan languages. The ends match
         # the terminal's text and the focus ring.
         black_ice = gruvbox // {
           ends = c.md3.on_surface;
