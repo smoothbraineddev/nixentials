@@ -21,10 +21,10 @@ let
     graph_text = c.ash;
     meter_bg = c.muted;
     proc_misc = c.cyan;
-    cpu_box = c.purple;
-    mem_box = c.purple;
-    net_box = c.purple;
-    proc_box = c.purple;
+    cpu_box = c.slate;
+    mem_box = c.slate;
+    net_box = c.slate;
+    proc_box = c.slate;
     div_line = c.slate;
   }
   // gradient "cpu" c.purple c.magenta c.gold
