@@ -62,7 +62,7 @@ in
       os = {
         disabled = false;
         style = "bg:ends fg:on_ends";
-        format = "[ $symbol ]($style)";
+        format = "[$symbol ]($style)";
         symbols = {
           NixOS = "";
           Arch = "󰣇";
