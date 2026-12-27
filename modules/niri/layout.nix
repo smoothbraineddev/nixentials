@@ -35,7 +35,7 @@
 
       focus-ring = {
         enable = true;
-        width = 1;
+        width = 2;
       };
 
       border.enable = false;
