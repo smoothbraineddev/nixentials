@@ -31,6 +31,7 @@ rec {
     white = "#ffffff";
     # Terminal-specific grays (dank16 slots)
     cool_gray = "#5c6370"; # medium gray
+    pewter = "#6d6d6d"; # medium gray, for comments
     warm_gray = "#abb2bf"; # blue-tinted light gray
 
     # Yellows, one hue: the primary and its shades
@@ -106,9 +107,9 @@ rec {
     deep_forest = "#05210c";
   };
 
-  # Syntax highlighting palette for Helix and Zed. The names are those of Helix's beans theme, a
-  # jellybeans variant, and the values are neon ones from above. Functions are yellow, so strings
-  # are green: beans' own string color is too close to the neon yellow.
+  # Syntax highlighting palette for Helix, Zed, bat and glow. The names are those of Helix's
+  # beans theme, a jellybeans variant, and the values are neon ones from above. Functions are
+  # yellow, so strings are green: beans' own string color is too close to the neon yellow.
   beans = with smoothbrained; {
     yellow = gold;
     light_yellow = silver;
@@ -125,7 +126,7 @@ rec {
     dark_orange = red;
     orange = orange;
     orange_accent = orange;
-    light_gray = "#6d6d6d"; # comments
+    light_gray = pewter;
     red = salmon;
     red_accent = red;
     red_error = red;

@@ -238,10 +238,10 @@ let
         # Two opposite corners cut at 45 degrees. That takes patches/niri-cut-corners.patch
         # (nixosModules.session); without it niri rounds them.
         geometry-corner-radius = {
-          top-left = 0.0;
-          top-right = 12.0;
-          bottom-right = 0.0;
-          bottom-left = 12.0;
+          top-left = 12.0;
+          top-right = 0.0;
+          bottom-right = 12.0;
+          bottom-left = 0.0;
         };
         clip-to-geometry = true;
         # Clients draw square corners and no shadows, so the cuts above are the only ones.

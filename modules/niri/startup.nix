@@ -7,8 +7,6 @@
       QT_QPA_PLATFORM = "wayland";
       TERMINAL = "wezterm";
       XDG_CURRENT_DESKTOP = "niri";
-      XCURSOR_THEME = "Bibata-Modern-Classic";
-      XCURSOR_SIZE = "10";
     };
 
     # === Startup ===

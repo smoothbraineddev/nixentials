@@ -13,7 +13,7 @@ in
       darker = c.md3.surface_container_high;
       dark = c.md3.outline;
       dark_gray = c.md3.outline_variant;
-      selection = c.md3.tertiary_container;
+      selection = c.md3.primary_container;
       selectionfg = c.md3.on_surface;
     };
     # beans draws the indent guides in its "dark" gray, brighter than the comments.

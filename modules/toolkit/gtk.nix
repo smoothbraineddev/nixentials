@@ -11,12 +11,7 @@ let
   });
 
   gtkColors = ''
-    /*
-    * GTK Colors
-    * Generated with Matugen
-    */
-
-    /* via thairanaru on GitHub: */
+    /* Roles after thairanaru on GitHub */
 
     /* Destructive colors are basically error colors */
     @define-color destructive_bg_color ${c.md3.error};
@@ -41,12 +36,15 @@ let
     a color between surface and surface container so I think just giving this surface is a good enough fallback*/
     @define-color secondary_sidebar_bg_color ${c.md3.surface_container_lowest};
     @define-color secondary_sidebar_fg_color ${c.md3.on_surface};
-    @define-color card_bg_color ${c.md3.background};
+    /* The windows are black, so cards and popovers get a lighter shade and outlines */
+    @define-color card_bg_color ${c.md3.surface_container_high};
     @define-color card_fg_color ${c.md3.on_surface};
+    @define-color card_shade_color ${c.md3.outline_variant};
     @define-color overview_bg_color ${c.md3.background};
     @define-color overview_fg_color ${c.md3.on_surface};
-    @define-color popover_bg_color ${c.md3.background};
+    @define-color popover_bg_color ${c.md3.surface_container_high};
     @define-color popover_fg_color ${c.md3.on_surface};
+    @define-color popover_shade_color ${c.md3.outline_variant};
     @define-color dialog_bg_color ${c.md3.surface_container_lowest};
     @define-color dialog_fg_color ${c.md3.on_surface};
 
@@ -60,6 +58,9 @@ let
     @define-color theme_unfocused_selected_bg_color @accent_bg_color;
     @define-color theme_unfocused_selected_fg_color @accent_fg_color;
   '';
+
+  # Neither theme gives its menus and dialogs an edge that shows on black
+  outline = "border: 1px solid ${c.md3.outline_variant};";
 
 in
 {
@@ -84,8 +85,14 @@ in
       name = "Papirus-Dark";
       package = papirus-yellow;
     };
-    gtk3.extraCss = gtkColors;
-    gtk4.extraCss = gtkColors;
+    gtk3.extraCss = gtkColors + ''
+      popover.background, menu, .menu, .context-menu,
+      .csd popover.background, .csd menu, .csd .menu, .csd .context-menu { ${outline} }
+    '';
+    gtk4.extraCss = gtkColors + ''
+      popover > contents, popover > arrow { ${outline} }
+      floating-sheet > sheet { outline-color: ${c.md3.outline_variant}; }
+    '';
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
   };

@@ -23,7 +23,7 @@ let
   islandEdgeGapTop = 4;
   islandEdgeGapBottom = 4;
   # The 45-degree cuts in px, the size of the window cuts in lib/niri.nix. The popouts (dash,
-  # control center, the bar's popouts) are cut top right and bottom left, like windows.
+  # control center, the bar's popouts) are cut top left and bottom right, like windows.
   cutSize = 12;
   # The notch has smaller cuts, at both corners away from the screen edge. While a popout (dash,
   # launcher) opens out of it, they change into the popouts' cuts.
@@ -158,10 +158,10 @@ in
                     readonly property real notchCut: ${toString notchCutSize} * (1 - root.morphProgress)
                     readonly property real popoutCut: ${toString cutSize} * root.morphProgress
                     readonly property real edgeCut: popoutCut + 2 * root.morphProgress
-                    topLeftCut: root.farEdge ? notchCut : 0
-                    topRightCut: root.isVertical !== root.farEdge ? notchCut + popoutCut : edgeCut
-                    bottomRightCut: !root.farEdge ? notchCut : 0
-                    bottomLeftCut: root.isVertical === root.farEdge ? notchCut + popoutCut : edgeCut
+                    topLeftCut: root.farEdge ? notchCut + popoutCut : edgeCut
+                    topRightCut: root.isVertical !== root.farEdge ? notchCut : 0
+                    bottomRightCut: root.farEdge ? edgeCut : notchCut + popoutCut
+                    bottomLeftCut: root.isVertical === root.farEdge ? notchCut : 0
                 }
 
                 Rectangle {
@@ -199,8 +199,8 @@ in
                                 width: parent.width
                                 height: parent.height + root.topOverflow + root.bottomOverflow
                                 visible: !root._fluidMotionActive
-                                topRightCut: ${toString cutSize}
-                                bottomLeftCut: ${toString cutSize}
+                                topLeftCut: ${toString cutSize}
+                                bottomRightCut: ${toString cutSize}
                                 color: Theme.readableSurface
                                 borderColor: BlurService.borderColor
                                 borderWidth: BlurService.borderWidth" \
@@ -217,8 +217,8 @@ in
                             y: chrome.chromeY
                             opacity: chrome.chromeOpacity
                             visible: root._fluidMotionActive && contentWrapper.visible
-                            topRightCut: ${toString cutSize}
-                            bottomLeftCut: ${toString cutSize}
+                            topLeftCut: ${toString cutSize}
+                            bottomRightCut: ${toString cutSize}
                             color: Theme.readableSurface
                         }
 
@@ -230,16 +230,16 @@ in
                             color: \"transparent\"
                             border.color: BlurService.borderColor
                             border.width: BlurService.borderWidth" \
-            "            topRightCut: ${toString cutSize}
-                            bottomLeftCut: ${toString cutSize}
+            "            topLeftCut: ${toString cutSize}
+                            bottomRightCut: ${toString cutSize}
                             borderColor: BlurService.borderColor
                             borderWidth: BlurService.borderWidth" \
           --replace-fail \
             "targetRadius: Theme.windowRadius
                             targetColor: root._fluidMotionActive ? Theme.readableSurface : \"transparent\"" \
             "targetRadius: Theme.windowRadius
-                            topRightRadius: ${toString cutShadowRadius}
-                            bottomLeftRadius: ${toString cutShadowRadius}
+                            topLeftRadius: ${toString cutShadowRadius}
+                            bottomRightRadius: ${toString cutShadowRadius}
                             targetColor: \"transparent\""
 
         # homeSlotMargin pads both ends of the island equally, so it takes the mean of the two edge

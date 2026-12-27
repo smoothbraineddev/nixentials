@@ -139,13 +139,13 @@ let
     DecorationFocus=${rgb c.md3.primary}
     DecorationHover=${rgb c.md3.primary}
     ForegroundActive=${rgb c.md3.on_primary}
-    ForegroundInactive=${rgb c.md3.on_surface_variant}
-    ForegroundLink=${rgb c.md3.tertiary}
-    ForegroundNegative=${rgb c.md3.error}
-    ForegroundNeutral=${rgb c.md3.secondary}
+    ForegroundInactive=${rgb c.md3.primary_container}
+    ForegroundLink=${rgb c.md3.tertiary_container}
+    ForegroundNegative=${rgb c.md3.error_container}
+    ForegroundNeutral=${rgb c.md3.primary_container}
     ForegroundNormal=${rgb c.md3.on_primary}
-    ForegroundPositive=${rgb c.smoothbrained.sage}
-    ForegroundVisited=${rgb c.md3.secondary}
+    ForegroundPositive=${rgb c.smoothbrained.forest}
+    ForegroundVisited=${rgb c.md3.tertiary_container}
 
     [Colors:Tooltip]
     BackgroundAlternate=${rgb c.md3.background}

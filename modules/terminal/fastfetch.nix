@@ -1,6 +1,16 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   cfg = config.fastfetch;
+  c = (import ../../lib/colors.nix).smoothbrained;
+  # The white logo in the primary color, which keeps the shading at the folds
+  logo = pkgs.runCommand "nix-logo.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+    magick ${../../icons/nix-logo-white.png} -channel RGB +level-colors 'black,${c.gold}' $out
+  '';
   type = m: m.type or m;
   # Lines the modules print. Most print one, a second GPU or disk is not counted.
   leadingBreaks = lib.lists.findFirstIndex (m: type m != "break") 0 cfg.modules;
@@ -19,7 +29,7 @@ in
     # info column lines up at any font size. A pre-rendered sixel needs a hand-tuned height.
     default = {
       type = "sixel";
-      source = "${../../icons/nix-logo-white.png}";
+      source = "${logo}";
       width = 45;
       # Centered between the first text column and the stats. WezTerm's 5px of window padding is
       # left out, since all text has it.
@@ -81,7 +91,10 @@ in
 
   options.fastfetch.display = lib.mkOption {
     type = lib.types.attrs;
-    default.color.title = "blue"; # violet in the palette
+    default.color = {
+      keys = c.gold;
+      title = c.gold;
+    };
     description = "fastfetch's display section, such as the key and title colors.";
   };
 

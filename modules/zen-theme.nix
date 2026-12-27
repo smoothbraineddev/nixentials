@@ -1,6 +1,27 @@
-{ ... }:
+{ lib, ... }:
 let
   c = import ../lib/colors.nix;
+
+  # The colors Zen offers for containers, by name. Its gray follows the text color.
+  containerColors = with c.smoothbrained; {
+    inherit green orange red;
+    blue = sky;
+    cyan = teal;
+    yellow = gold;
+    pink = magenta;
+    purple = orchid;
+    violet = bright_violet;
+  };
+
+  containerCss = lib.concatStrings (
+    lib.mapAttrsToList (name: color: ''
+      .identity-color-${name} {
+        --identity-color: ${color} !important;
+        --identity-tab-color: ${color} !important;
+        --identity-icon-color: ${color} !important;
+      }
+    '') containerColors
+  );
 
   zenThemeCss = ''
     /* ===== SMOOTHBRAINED ZEN THEME ===== */
@@ -17,6 +38,19 @@ let
       --toolbar-bgcolor: ${c.md3.surface_container_lowest} !important;
       --zen-browser-border-radius: 0 !important;
       --zen-element-separation: 0px !important;
+      --zen-browser-content-background: ${c.md3.surface_container_lowest} !important;
+      --zen-compact-mode-toolbar-background: ${c.md3.surface_container_lowest} !important;
+      --zen-glance-browser-background: ${c.md3.surface_container_lowest} !important;
+      --zen-settings-background: ${c.md3.surface_container_lowest} !important;
+      --zen-dialog-background: ${c.md3.surface_container_high} !important;
+
+      /* --- Little Zen, the window for links from other apps: its "Open in" button --- */
+      --zen-little-window-open-background: ${c.md3.surface_container_high} !important;
+      --zen-little-window-open-color: ${c.md3.on_surface} !important;
+      --zen-little-window-open-muted-color: ${c.md3.on_surface_variant} !important;
+      --zen-little-window-open-space-color: ${c.md3.primary} !important;
+      --zen-little-window-open-shortcut-background: ${c.md3.surface_container_highest} !important;
+      --zen-little-window-open-shortcut-color: ${c.md3.outline} !important;
 
       /* --- Firefox chrome variables --- */
       --toolbarbutton-icon-fill: ${c.md3.primary} !important;
@@ -27,7 +61,8 @@ let
       --arrowpanel-background: ${c.md3.surface_container_high} !important;
       --sidebar-text-color: ${c.md3.on_surface} !important;
 
-      /* --- Firefox in-content accent (settings page toggles, checkboxes) --- */
+      /* --- Firefox in-content accent (dialogs; zenContentCss has the pages in tabs) --- */
+      --color-accent-primary: ${c.md3.primary} !important;
       --in-content-accent-color: ${c.md3.primary} !important;
       --in-content-accent-color-active: ${c.md3.primary_fixed_dim} !important;
       --in-content-page-background: ${c.md3.surface_container_lowest} !important;
@@ -102,6 +137,10 @@ let
     #zen-toolbar-background {
       --zen-main-browser-background-toolbar: ${c.md3.surface_container_lowest} !important;
     }
+    /* Empty tabs, 10% white otherwise */
+    .browserSidebarContainer {
+      --zen-transparent-browser-background: ${c.md3.surface_container_lowest} !important;
+    }
 
     /* ===== CHROME UI ELEMENTS ===== */
     .sidebar-placesTree {
@@ -129,6 +168,10 @@ let
       color: ${c.md3.on_surface_variant} !important;
     }
 
+    .urlbarView-row[selected] {
+      --zen-selected-bg: ${c.md3.primary_container} !important;
+    }
+
     toolbar .toolbarbutton-1 {
       &:not([disabled]) {
         &:is([open], [checked])
@@ -154,48 +197,19 @@ let
     :is(panelview .toolbarbutton-1, toolbarbutton.subviewbutton, .widget-overflow-list .toolbarbutton-1, .toolbaritem-combined-buttons:is(:not([cui-areatype="toolbar"]), [overflowedItem="true"]) > toolbarbutton) {
       &:not([disabled]):hover {
         background-color: color-mix(in srgb, ${c.md3.primary} 75%, black) !important;
+        color: ${c.md3.on_primary} !important;
+        fill: ${c.md3.on_primary} !important;
       }
     }
     menu:not([disabled]):hover,
     menuitem:not([disabled]):hover,
     menucaption:not([disabled]):hover {
       background-color: ${c.md3.primary} !important;
+      color: ${c.md3.on_primary} !important;
     }
 
     /* ===== CONTAINER IDENTITY COLORS ===== */
-    .identity-color-blue {
-      --identity-tab-color: ${c.smoothbrained.bright_gold} !important;
-      --identity-icon-color: ${c.smoothbrained.bright_gold} !important;
-    }
-    .identity-color-turquoise {
-      --identity-tab-color: ${c.md3.primary} !important;
-      --identity-icon-color: ${c.md3.primary} !important;
-    }
-    .identity-color-green {
-      --identity-tab-color: ${c.smoothbrained.lime} !important;
-      --identity-icon-color: ${c.smoothbrained.lime} !important;
-    }
-    .identity-color-yellow {
-      --identity-tab-color: ${c.smoothbrained.warm_cream} !important;
-      --identity-icon-color: ${c.smoothbrained.warm_cream} !important;
-    }
-    .identity-color-orange {
-      --identity-tab-color: ${c.smoothbrained.warm_tan} !important;
-      --identity-icon-color: ${c.smoothbrained.warm_tan} !important;
-    }
-    .identity-color-red {
-      --identity-tab-color: ${c.smoothbrained.pink} !important;
-      --identity-icon-color: ${c.smoothbrained.pink} !important;
-    }
-    .identity-color-pink {
-      --identity-tab-color: ${c.smoothbrained.rust} !important;
-      --identity-icon-color: ${c.smoothbrained.rust} !important;
-    }
-    .identity-color-purple {
-      --identity-tab-color: ${c.smoothbrained.brown} !important;
-      --identity-icon-color: ${c.smoothbrained.brown} !important;
-    }
-
+    ${containerCss}
     /* ===== HIDE STATUS BAR AFTER PAGE LOAD ===== */
     @keyframes statusFadeOut {
       0%   { opacity: 1; }
@@ -239,7 +253,34 @@ let
     }
   '';
 
+  # The browser's own pages, like settings and add-ons, are content, which userChrome.css does not
+  # reach. The variables are Firefox's design tokens, in chrome://global/skin/design-system.
+  zenContentCss = ''
+    @-moz-document url-prefix("about:") {
+      :root {
+        --background-color-canvas: ${c.md3.background} !important;
+        --background-color-box: ${c.md3.surface_container_high} !important;
+        --background-color-box-info: ${c.md3.surface_container_highest} !important;
+        --border-color: ${c.md3.outline_variant} !important;
+        --border-color-interactive: ${c.md3.outline} !important;
+        --text-color: ${c.md3.on_surface} !important;
+        --text-color-accent-primary-selected: ${c.md3.on_primary} !important;
+        --button-text-color-primary: ${c.md3.on_primary} !important;
+        --color-accent-primary: ${c.md3.primary} !important;
+        --color-accent-primary-hover: ${c.smoothbrained.bright_gold} !important;
+        --color-accent-primary-active: ${c.smoothbrained.amber} !important;
+        --color-accent-primary-selected: ${c.md3.primary} !important;
+        --link-color: ${c.md3.tertiary} !important;
+        --link-color-hover: ${c.md3.tertiary_fixed} !important;
+        --link-color-active: ${c.md3.tertiary_fixed} !important;
+      }
+      ${containerCss}
+    }
+  '';
 in
 {
-  xdg.configFile."zen/customTheme.css".text = zenThemeCss;
+  xdg.configFile = {
+    "zen/customTheme.css".text = zenThemeCss;
+    "zen/customContent.css".text = zenContentCss;
+  };
 }

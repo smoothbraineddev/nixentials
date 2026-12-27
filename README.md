@@ -52,13 +52,14 @@ This repo is public. It carries no secrets, no host specifics, and no service co
 | `homeModules.toolkit` | GTK with adw-gtk3, which takes its colors from the palette, and Qt with Breeze through qt5ct and qt6ct, plus a `Smoothbrained` KDE color scheme that KDE apps can select |
 | `homeModules.dms-theme` | The DMS colour mapping only |
 | `homeModules.dms-settings` | A complete DMS config with defaults most people can live with: theme, launcher, notifications, lock screen (wallpaper without blur, under DMS's dark scrim), cursor, dash, the island notch bar on the right edge of every screen, a dock with launcher, apps and trash, a control center of built-in tiles, idle timeouts (lock and screen off after 15 min on AC, 5 min on battery, suspend after 15 min on battery only), the feature toggles and clipboard settings. Every value is a `mkDefault`, so a plain value overrides it, and lists such as `barConfigs` replace ours whole. Plugins, `enable` and `systemd` stay with the consumer. Needs `inputs.dms.homeModules.dank-material-shell` |
-| `homeModules.dms-patches` | Patches the DMS package. Popouts such as the dash and the control center get two 45-degree cuts of 12px, top right and bottom left like windows. The island's notch gets cuts of 5px at both corners away from the screen edge and no flares, and what opens out of it, such as the launcher, gets the popouts' cuts. On a left or right bar the notch is 2px wider toward the desktop, which centers its content. The island gets 4px gaps between its home groups, around its clock and at its ends, where DMS uses 12px. A 45-degree cut replaces the arc where the dock and the bars meet the screen edge. The island's clock is 13px at weight 900, its weather icon 16px, and its temperature digits sit on the center line, moved 1px left. It polls system stats every 1s instead of 3s, also with the dash closed, and sets the dash clock to Chakra Petch with square corners, in the tertiary color. The graphs of the system monitor take the theme's tertiary color, their second line primary. The dash mirrors its cards on a right-edge bar, where each card then has a resize handle on both sides. Click-through desktop widgets go on the background layer, which `niri-core` puts in the backdrop with the wallpaper, so they stay put when the workspace changes. Needs `inputs.dms.homeModules.dank-material-shell` |
+| `homeModules.dms-patches` | Patches the DMS package. Popouts such as the dash and the control center get two 45-degree cuts of 12px, top left and bottom right like windows. The island's notch gets cuts of 5px at both corners away from the screen edge and no flares, and what opens out of it, such as the launcher, gets the popouts' cuts. On a left or right bar the notch is 2px wider toward the desktop, which centers its content. The island gets 4px gaps between its home groups, around its clock and at its ends, where DMS uses 12px. A 45-degree cut replaces the arc where the dock and the bars meet the screen edge. The island's clock is 13px at weight 900, its weather icon 16px, and its temperature digits sit on the center line, moved 1px left. It polls system stats every 1s instead of 3s, also with the dash closed, and sets the dash clock to Chakra Petch with square corners, in the tertiary color. The graphs of the system monitor take the theme's tertiary color, their second line primary. The dash mirrors its cards on a right-edge bar, where each card then has a resize handle on both sides. Click-through desktop widgets go on the background layer, which `niri-core` puts in the backdrop with the wallpaper, so they stay put when the workspace changes. Needs `inputs.dms.homeModules.dank-material-shell` |
 | `homeModules.dms-calendar` | Runs Dux Calendar (`dcal`) as a user service and sets it as the DMS calendar backend, so the dash shows and creates events from Google, Microsoft, CalDAV, iCloud and iCal accounts. Accounts are added per machine with `dcal account add`. Needs `inputs.dms.homeModules.dank-material-shell` |
 | `homeModules.zen-theme` | The Zen CSS only |
-| `homeModules.zen-profile` | `zen-theme`, plus an activation step for the default Zen profile: a `user.js` from `lib.zen.allPrefs`, a `userChrome.css` loading the theme, and the mods in `lib.zen.mods` |
+| `homeModules.zen-profile` | `zen-theme`, plus an activation step for the default Zen profile: a `user.js` from `lib.zen.allPrefs`, a `userChrome.css` and a `userContent.css` loading the theme, and the mods in `lib.zen.mods` |
 | `homeModules.rebuild` | A `rebuild` shell function for zsh and Nushell: `nh os switch --keep-going`, plus `-o NAME...` to build flake inputs from their checkouts (`--override-input NAME git+file://DIR` each, DIR being `~/<nixentials.rebuild.reposDir>/NAME`, default `~/Repos`, or zoxide's best match). The names run up to the next argument that starts with `-` or holds a `/` or `#`. `-o all`, or `-o` with no names, stands for the inputs in `nixentials.rebuild.inputs`. With `nixentials.rebuild.builder` set to an SSH host, rebuild offloads when that host answers within 3 s and keeps `localJobs` (default 2) builds here; `rebuild-local` then always builds here. `nixentials.rebuild.substituter` adds a binary cache on the builder as an extra substituter, only on those offloading runs. Also `rebuild-boot` and `rebuild-test` (with `-o`), `rollback`, `generations` and `gen-diff OLD NEW`, which compares two system generations |
 | `homeModules.dms-diff` | `dms-diff`: the DMS settings changed in the running shell since the last rebuild, which DMS loses on restart (its settings.json is read-only), as Nix lines to paste, grouped by the .nix files that set each key. It searches `dms-settings` and the directories in `nixentials.dmsDiff.dirs` |
 | `homeModules.zen-diff` | `zen-diff`: how the live Zen prefs (prefs.js) differ from the profile's user.js: changed values, new keys of Zen and its mods, and prefs of mods that are gone. `zen-profile` includes it |
+| `homeModules.failed-units` | A user timer that looks for system and user units that failed, or that systemd cannot load, every 15 minutes, and shows each one once as a notification |
 | `nixosModules.session` | niri with the strut and cut-corner patches (see below), xwayland, xwayland-satellite, portals, greetd + tuigreet, the terminal palette on the Linux console, gnome-keyring, zsh, dconf (GTK theming needs it), gvfs and tumbler, JetBrains Mono Nerd Font, Chakra Petch (the font in `dms-settings`), session env vars |
 | `nixosModules.portable` | For a system that boots on any x86_64 machine, like an install on a USB stick: initrd drivers for USB, NVMe and SATA disks and USB keyboards, all redistributable firmware, both CPU microcodes, no NVRAM boot entries, zram swap, NetworkManager, and tools to inspect and repair disks (gparted, smartmontools, nvme-cli, ddrescue, testdisk and more) |
 | `nixosModules.rescue` | A live ISO with the graphical session: nixpkgs' minimal installer plus `session` and `portable`. greetd logs `nixentials.rescue.user` (default `nixos`) into niri without a password. It adds forensics and recovery tools: sleuthkit, guymager, dc3dd and libewf for imaging, foremost for carving, volatility3, dislocker, chntpw and more. The user's home config stays with the consumer. Build `config.system.build.isoImage` |
@@ -73,7 +74,7 @@ This repo is public. It carries no secrets, no host specifics, and no service co
 - `nixos/` holds the NixOS modules: `session.nix`, `portable.nix`, `rescue.nix`, `installer.nix`, `remote-builder.nix` and `watchlist.nix`.
 - `scripts/` holds the bash of `dms-diff` and `zen-diff`, which their modules package.
 - `patches/` holds the niri patches that `nixosModules.session` applies and the WezTerm patches of `homeModules.terminal`.
-- `icons/` holds the fastfetch logo in white and in gold.
+- `icons/` holds the Nix logo in white and in gold. fastfetch shows the white one in the primary color.
 
 ## Using it
 
@@ -168,8 +169,8 @@ from the left and a short row stays against the left edge.
 
 `patches/niri-cut-corners.patch` changes the shader that rounds window corners, so
 `geometry-corner-radius` sets the size of a 45-degree cut. The focus ring and the border follow
-the cut, and a corner of 0 stays square. `lib.niri.rules.defaults` cuts the top right and bottom
-left corners by 12px.
+the cut, and a corner of 0 stays square. `lib.niri.rules.defaults` cuts the top left and bottom
+right corners by 12px.
 
 Both patches are an overlay on `pkgs.niri`, so a host that sets `programs.niri.package` to another
 package does not get them.
@@ -214,9 +215,11 @@ backend. With `dms-calendar` imported, khal goes unused.
 
 ## Zen
 
-`zen-theme` only writes `~/.config/zen/customTheme.css`. Nothing loads that file until
-the profile has a `userChrome.css` importing it and a `user.js` switching userChrome
-on. `zen-profile` links both.
+`zen-theme` writes two stylesheets to `~/.config/zen`: `customTheme.css` for the browser
+itself and `customContent.css` for its own pages, such as settings and add-ons. Nothing
+loads them until the profile has a `userChrome.css` importing the first, a
+`userContent.css` importing the second and a `user.js` switching both on. `zen-profile`
+links all three.
 
 Zen creates the profile on first launch. Until `~/.config/zen/profiles.ini` exists the
 activation step does nothing, so start Zen once and activate again.

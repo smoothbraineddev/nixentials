@@ -1,4 +1,15 @@
 { pkgs, ... }:
+let
+  # php-cs-fixer only rewrites files, and Helix pipes the buffer through stdin. php-cs-fixer
+  # itself comes from PATH, such as a project's dev shell. Without it, the text stays as it is.
+  phpFormat = pkgs.writeShellScript "php-cs-fixer-stdin" ''
+    file=$(mktemp --suffix=.php)
+    trap 'rm -f "$file"' EXIT
+    cat > "$file"
+    php-cs-fixer fix "$file" --rules=@PSR12 --no-interaction --quiet --using-cache=no 2>/dev/null
+    cat "$file"
+  '';
+in
 {
   programs.helix.languages = {
     language-server.bacon-ls = {
@@ -45,9 +56,7 @@
       {
         name = "php";
         language-servers = [ "phpactor" ];
-        formatter = {
-          command = "php-cs-fixer-stdin";
-        };
+        formatter.command = "${phpFormat}";
         auto-format = true;
         file-types = [
           "php"

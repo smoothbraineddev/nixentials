@@ -13,6 +13,10 @@ let
     @import url("file://${config.xdg.configHome}/zen/customTheme.css");
   '';
 
+  userContentCss = pkgs.writeText "userContent.css" ''
+    @import url("file://${config.xdg.configHome}/zen/customContent.css");
+  '';
+
   # To update the mods, take rev and hash from:
   #   nix flake prefetch --json github:zen-browser/theme-store | jq '{rev: .locked.rev, hash}'
   themeStore = pkgs.fetchFromGitHub {
@@ -72,6 +76,7 @@ in
       run mkdir -p "$zenDir/$zenProfile/chrome"
       run ln -sf ${userJs} "$zenDir/$zenProfile/user.js"
       run ln -sf ${userChromeCss} "$zenDir/$zenProfile/chrome/userChrome.css"
+      run ln -sf ${userContentCss} "$zenDir/$zenProfile/chrome/userContent.css"
 
       # Copied, not linked: Zen writes to zen-themes.json, where the enabled flag of
       # each mod lives, and the store is read-only. Every activation resets both.

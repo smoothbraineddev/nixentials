@@ -2,8 +2,8 @@
 let
   c = import ../../lib/colors.nix;
   # The edges between segments, slanted like the cut window corners
-  r_edge = ""; # U+E0B8, the arrow is U+E0B0
-  l_edge = ""; # U+E0BE, the arrow is U+E0B2
+  r_edge = ""; # U+E0BC, the arrow is U+E0B0
+  l_edge = ""; # U+E0BA, the arrow is U+E0B2
   # The end of the left prompt, before the cursor
   arrow = ""; # U+E0B0
 
@@ -39,8 +39,6 @@ in
       add_newline = false;
       # The default 500 ms is too short for a first `rustc --version` in a fresh dev shell.
       command_timeout = 2000;
-
-      line_break.disabled = false;
 
       palette = "black_ice";
       palettes = {
@@ -194,16 +192,6 @@ in
         time_format = "%R";
         style = "bg:ends";
         format = "[[ at $time  ](fg:on_ends bg:ends)]($style)";
-      };
-
-      character = {
-        disabled = false;
-        success_symbol = "[❯](bold fg:ok)";
-        error_symbol = "[❯](bold fg:bad)";
-        vimcmd_symbol = "[❮](bold fg:ok)";
-        vimcmd_replace_one_symbol = "[❮](bold fg:on_env)";
-        vimcmd_replace_symbol = "[❮](bold fg:on_env)";
-        vimcmd_visual_symbol = "[❮](bold fg:host)";
       };
 
       # Set only inside vmshell VMs, so the host never shows this segment.

@@ -49,7 +49,11 @@ in
 
     security.sudo.wheelNeedsPassword = false;
     services.openssh.enable = true;
-    services.openssh.settings.PermitRootLogin = lib.mkForce "no";
+    services.openssh.settings = {
+      PermitRootLogin = lib.mkForce "no";
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
 
     # The install tools on top of ./portable.nix's disk tools
     environment.systemPackages = with pkgs; [

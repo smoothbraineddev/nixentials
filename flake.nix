@@ -79,6 +79,7 @@
         rebuild = ./modules/rebuild.nix;
         dms-diff = ./modules/dms-diff.nix;
         zen-diff = ./modules/zen-diff.nix;
+        failed-units = ./modules/failed-units.nix;
       };
 
       nixosModules = {

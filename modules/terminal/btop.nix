@@ -15,7 +15,7 @@ let
     main_fg = c.silver;
     title = c.white;
     hi_fg = c.gold;
-    selected_bg = c.plum;
+    selected_bg = c.bronze;
     selected_fg = c.gold;
     inactive_fg = c.slate;
     graph_text = c.ash;
