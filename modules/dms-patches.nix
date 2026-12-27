@@ -53,6 +53,7 @@ let
   # Dash clock card digits. Only DMS's defaultFontFamily, "Google Sans Flex", gets the variable
   # face. Any other family gets the static face nearest to dashOptions.clock.weight in dms-settings.
   dashClockFontFamily = "Chakra Petch";
+  dashClockColor = (import ../lib/colors.nix).smoothbrained.white;
 in
 {
   programs.dank-material-shell = {
@@ -313,8 +314,8 @@ in
           --replace-fail "swatchColor: Theme.tertiary" "swatchColor: Theme.primary"
 
         # DClockFace has fontFamily and rounded properties that ClockCard does not set. rounded: false
-        # sets the font's ROND axis to 20 (squarer corners) instead of 100. The digits take the
-        # tertiary color, because the card's tones only offer the text colors for containers.
+        # sets the font's ROND axis to 20 (squarer corners) instead of 100. The digits are
+        # white, which none of the card's tones offers.
         substituteInPlace $out/share/quickshell/dms/Modules/DDash/Overview/ClockCard.qml \
           --replace-fail \
             "DClockFace {" \
@@ -324,7 +325,7 @@ in
           --replace-fail \
             "color: root.accentColor
                     supportingColor" \
-            "color: Theme.tertiary
+            "color: \"${dashClockColor}\"
                     supportingColor"
 
         # Click-through desktop widgets go on the background layer, so niri's place-within-backdrop
