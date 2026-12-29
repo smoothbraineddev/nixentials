@@ -27,7 +27,7 @@ let
     proc_box = c.slate;
     div_line = c.slate;
   }
-  # no "cpu" gradient: btop then uses its own green to red for the CPU, GPU and battery
+  // gradient "cpu" c.green c.gold c.hot_pink # the GPU and the battery meter use it too
   // gradient "temp" c.cyan c.gold c.red
   // gradient "free" c.fern c.green c.lime
   // gradient "cached" c.teal c.cyan c.cyan

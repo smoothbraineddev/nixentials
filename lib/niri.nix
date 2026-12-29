@@ -265,7 +265,7 @@ let
         # 109 cells of 7px, so that the right prompt ends at the window border
         default-column-width.fixed = 763;
         draw-border-with-background = false;
-        opacity = 0.9;
+        opacity = 0.85;
       }
       {
         matches = [
@@ -274,7 +274,7 @@ let
             is-active = false;
           }
         ];
-        opacity = 0.8;
+        opacity = 0.75;
       }
     ];
   };

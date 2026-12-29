@@ -24,21 +24,28 @@ let
   cfg = config.nixentials.rebuild;
   inherit (lib) mkOption types;
   colors = import ../lib/colors.nix;
-  c = colors.smoothbrained;
   rgb = hex: "Color::Rgb(${colors.hexToRgb hex})";
+  pink = rgb colors.smoothbrained.hot_pink;
+  cyan = rgb colors.smoothbrained.teal;
   # nh draws its build tree with the rom crate and has no setting for the colors. Waiting builds
-  # are most of the tree, so they take the primary instead of the terminal's blue. Finished ones
-  # keep rom's green. The patch makes every nh update compile locally.
+  # are most of the tree, so they take the accent instead of the terminal's blue. Running builds
+  # are yellow, with their hosts and log prefixes, and finished ones keep rom's green. Transfers
+  # are cyan. rom colors the recap by column and a transfer's host like a build's, so both need
+  # a change in the code. The patch makes every nh update compile locally.
   nh = pkgs.nh.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
       substituteInPlace $cargoDepsCopy/*/rom-*/src/types.rs \
-        --replace-fail "planned:        Color::Blue" "planned: ${rgb c.gold}" \
-        --replace-fail "running:        Color::Yellow" "running: ${rgb c.hot_pink}" \
-        --replace-fail "upload:         Color::Magenta" "upload: ${rgb c.hot_pink}" \
-        --replace-fail "cpu_heavy:      Color::Magenta" "cpu_heavy: ${rgb c.hot_pink}" \
-        --replace-fail "download:       Color::Cyan" "download: ${rgb c.teal}" \
-        --replace-fail "host:           Color::Magenta" "host: ${rgb c.teal}" \
-        --replace-fail "log_prefix:     Color::Indexed(67)" "log_prefix: ${rgb c.teal}"
+        --replace-fail "planned:        Color::Blue" "planned: ${pink}" \
+        --replace-fail "cpu_heavy:      Color::Magenta" "cpu_heavy: ${pink}" \
+        --replace-fail "download:       Color::Cyan" "download: ${cyan}" \
+        --replace-fail "upload:         Color::Magenta" "upload: ${cyan}" \
+        --replace-fail "host:           Color::Magenta" "host: Color::Yellow" \
+        --replace-fail "log_prefix:     Color::Indexed(67)" "log_prefix: Color::Yellow"
+      substituteInPlace $cargoDepsCopy/*/rom-*/src/display/summary.rs --replace-fail \
+        'cell(0, theme.running)' \
+        'cell(0, if label == "Builds" { theme.running } else { theme.download })'
+      substituteInPlace $cargoDepsCopy/*/rom-*/src/display/tree.rs --replace-fail \
+        'transfer.host), theme.host)' 'transfer.host), self.transfer_color(transfer))'
     '';
   });
   all = lib.concatStringsSep " " cfg.inputs;
