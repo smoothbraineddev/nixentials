@@ -9,7 +9,7 @@
 
       preset-column-widths = [
         { fixed = 420; }
-        { fixed = 763; }
+        { fixed = 109 * 7 + 2 * 5; } # WezTerm, as in lib/niri.nix
         { proportion = 0.20; }
         { proportion = 0.25; }
         { proportion = 0.33333; }

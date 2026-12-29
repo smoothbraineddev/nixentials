@@ -262,8 +262,8 @@ let
     wezterm = [
       {
         matches = [ { app-id = "^org\\.wezfurlong\\.wezterm$"; } ];
-        # 109 cells of 7px, so that the right prompt ends at the window border
-        default-column-width.fixed = 763;
+        # 109 columns of 7px and 5px of padding on each side, so nothing is left over on the right
+        default-column-width.fixed = 109 * 7 + 2 * 5;
         draw-border-with-background = false;
         opacity = 0.85;
       }
