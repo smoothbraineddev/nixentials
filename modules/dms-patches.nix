@@ -7,7 +7,7 @@
 # Click-through desktop widgets move to the background layer, which niri/misc.nix puts in the
 # backdrop. OSDs, the island's included, show only on the focused output. The dash overview
 # mirrors its cards when it opens from a bar on the right edge, and a card then has a resize
-# handle on either side.
+# handle on either side. A closed dock folder draws its icons without offscreen textures.
 # All of these live in DMS's QML with no setting. The patch uses --replace-fail, so a DMS
 # update that moves those lines fails the build. Needs the dank-material-shell home module.
 { options, ... }:
@@ -121,6 +121,14 @@ in
         substituteInPlace $out/share/quickshell/dms/Modules/SurfaceWidgets/GothCorner.qml \
           --replace-fail 'A ''${rx} ''${ry} 0 0 1' 'L' \
           --replace-fail 'A ''${rx} ''${ry} 0 0 0' 'L'
+
+        # A closed dock folder draws its icons directly. DMS rounds the tile's corners through
+        # offscreen textures, which it draws once and keeps. On an NVIDIA card they went blank, and
+        # the folder stayed empty. At a small corner radius the icons look the same without them.
+        substituteInPlace $out/share/quickshell/dms/Widgets/AppFolderIcon.qml \
+          --replace-fail 'ClippingRectangle {' 'Item {' \
+          --replace-fail 'radius: root.shaped ? 0 : Theme.fullRadius(width, height)' "" \
+          --replace-fail 'color: "transparent"' ""
 
         # The notch's outline, on the island's own rectangle, whose fill and border turn off for it.
         # The shape's antialiasing leaves its outermost pixel empty, so it runs past the screen edge,
