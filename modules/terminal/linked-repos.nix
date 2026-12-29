@@ -58,8 +58,9 @@ let
     done
   '';
 
-  # Inputs go first, so the lock file here never pins a revision the remote lacks. A lone remote
-  # also goes to the inputs that have it; any other arguments are for this repo alone.
+  # Inputs go first and this repo only once they are all through, so the lock file here never pins
+  # a revision the remote lacks. A lone remote also goes to the inputs that have it; any other
+  # arguments are for this repo alone.
   push = command "push" ''
     scope=("$@")
     if [[ $# -eq 1 && $1 != -* ]]; then scope=(); fi
@@ -68,7 +69,11 @@ let
       echo "$name:"
       git -C "$HOME/Repos/$name" push "$@" || result=1
     done
-    git push "$@" || result=$?
+    if [[ $result -eq 0 ]]; then
+      git push "$@" || result=$?
+    else
+      echo "This repo was not pushed, since its flake.lock may name commits that only exist here." >&2
+    fi
   '';
 
   # Bare, it fetches every remote, since bare status compares the branch with each of them.
