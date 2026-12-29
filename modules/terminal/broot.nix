@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ colors, lib, ... }:
 {
   programs.broot = {
     enable = true;
@@ -10,7 +10,7 @@
       imports = lib.mkForce [ "verbs.hjson" ];
       skin = {
         default = "none none";
-        directory = "ansi(4) none bold";
+        directory = "rgb(${colors.hexToRgb colors.smoothbrained.hot_pink}) none bold"; # as in ls-colors.nix
         file = "none none";
         exe = "ansi(2)";
         link = "ansi(14)";

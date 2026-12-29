@@ -10,6 +10,7 @@
     ./gelp.nix
     ./glow.nix
     ./linked-repos.nix
+    ./ls-colors.nix
     ./nushell.nix
     ./starship.nix
     ./wezterm

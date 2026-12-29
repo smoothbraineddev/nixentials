@@ -38,19 +38,25 @@ let
 
   overrideFile = "${config.xdg.configHome}/niri/struts-override.kdl";
 
+  # An output section takes one `layout`, so the struts join the one with the presets.
+  withStruts =
+    lines: body:
+    let
+      at = lib.lists.findFirstIndex (l: l == "    layout {") null body;
+    in
+    if at == null then
+      body ++ [ "    layout {" ] ++ lines ++ [ "    }" ]
+    else
+      lib.take (at + 1) body ++ lines ++ lib.drop (at + 1) body;
+
   # One file per output, so the toggle can write any subset of the wide outputs.
   outputKdl =
     name: wide:
     pkgs.writeText "struts-output.kdl" (
       lib.concatLines (
         [ "output ${builtins.toJSON name} {" ]
-        ++ outputBody name
-        ++ [ "    layout {" ]
-        ++ strutsLines "        " wide
-        ++ [
-          "    }"
-          "}"
-        ]
+        ++ withStruts (strutsLines "        " wide) (outputBody name)
+        ++ [ "}" ]
       )
     );
   caseArms =
@@ -126,6 +132,30 @@ let
       ''
   );
 
+  # niri-flake has no option for a layout per output, so outputPresets go into its nodes here.
+  leaf = name: value: {
+    inherit name;
+    arguments = [ value ];
+    properties = { };
+    children = [ ];
+  };
+  parent = name: children: {
+    inherit name children;
+    arguments = [ ];
+    properties = { };
+  };
+  addPresets =
+    node:
+    let
+      presets = config.programs.niri.outputPresets.${lib.head node.arguments} or { };
+      list = name: sizes: parent name (lib.concatMap (lib.mapAttrsToList leaf) sizes);
+    in
+    if node.name == "output" && presets != { } then
+      node // { children = node.children ++ [ (parent "layout" (lib.mapAttrsToList list presets)) ]; }
+    else
+      node;
+  nodes = map addPresets options.programs.niri.config.default;
+
   # In niri-flake's node format. The path is absolute, so the build-time `niri validate`
   # finds no file and skips the include (optional=true needs niri 26.04).
   includeNode = {
@@ -139,6 +169,22 @@ let
   inherit ((import ../../lib/dms.nix).bar) islandReserveThickness;
 in
 {
+  options.programs.niri.outputPresets = lib.mkOption {
+    type = with lib.types; attrsOf (attrsOf (listOf (attrsOf number)));
+    default = { };
+    example = {
+      "DP-3".preset-column-widths = [
+        { fixed = 420; }
+        { proportion = 0.5; }
+      ];
+    };
+    description = ''
+      preset-column-widths and preset-window-heights per output, keyed by the name the output
+      has in programs.niri.settings.outputs. On that output they replace the lists in
+      programs.niri.settings.layout.
+    '';
+  };
+
   options.programs.niri.strutToggle = {
     wideStruts = lib.mkOption {
       type = sides;
@@ -174,9 +220,9 @@ in
     # its own includes.
     programs.niri.config =
       if perOutput then
-        [ includeNode ] ++ options.programs.niri.config.default
+        [ includeNode ] ++ nodes
       else
-        options.programs.niri.config.default ++ [ includeNode ];
+        nodes ++ [ includeNode ];
 
     # Create the override empty, so niri watches an existing file from the first toggle on.
     home.activation.niriStrutsOverride = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

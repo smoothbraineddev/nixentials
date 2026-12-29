@@ -26,6 +26,7 @@ This repo is public. It carries no secrets, no host specifics, and no service co
 |---|---|
 | `lib.colors` | The five palettes as data (`smoothbrained`, `beans`, `gruvbox`, `dank16`, `md3`), plus the `hexToRgb` and `stripHash` helpers, for apps wanting decimal or unprefixed hex |
 | `lib.dms.bar` | The island notch bar that `dms-settings` puts on every screen, as data. `barConfigs` is replaced whole, so a consumer builds its own bars with `bar // { ... }` |
+| `lib.dms.islandReserve` | The bar's `islandReserveThickness` for niri gaps of a given size (`islandReserve 5`). `lib.dms.bar` has the value for `niri-core`'s 10px |
 | `lib.dms.dock` | The dock that `dms-settings` puts on every screen, as data. `dockConfigs` is replaced whole too, so a consumer builds its own dock with `dock // { ... }` |
 | `lib.dms.dashCards` | The cards of the dash overview, as a function of the GPU's device key (`dashCards "gpu:0000:04:00.0"`): clock, weather, notifications, calendar, screen time and graphs for CPU, memory, GPU and disk. `dms-settings` passes `null`, which shows the network in place of the GPU, since DMS has no key for "any GPU" |
 | `lib.dms.lockScreenWidgets` | The lock screen widgets that `dms-settings` sets, as data. `lockScreenWidgetInstances` is one list, so a consumer swaps or adds widgets with `map` and `++` |
@@ -43,10 +44,10 @@ This repo is public. It carries no secrets, no host specifics, and no service co
 | `lib.zen.mods` | The Zen mods as `id -> name`, where the id is the directory under `themes/` in `github:zen-browser/theme-store` |
 | `lib.zen.policies` | Enterprise policies for the Zen package, from `lib.firefox.extensionPolicies`: installs uBlock Origin, Bitwarden, ClearURLs, Dark Reader, NoScript, User-Agent Switcher and Manager and Vimium |
 | `lib.zen.toUserJs` | `lib.firefox.toUserJs` |
-| `homeModules.terminal` | wezterm, starship, fastfetch, zsh, nushell, aliases, broot, yazi, themes for btop, bat, glow and fzf, nix-your-shell (`nix develop`, `nix shell` and `nix-shell` start zsh instead of bash), `gelp` (the common aliases of oh-my-zsh's git plugin by task, `gelp <fragment>` to search all of them), `scelp` (the same for the `systemd` plugin), `colortest` (output that uses most of the terminal palette, to judge a color change), `pull`, `push`, `fetch` and `status` (plain git; bare, in a flake, also the git inputs checked out in `~/Repos` and the repos in `nixentials.extraRepos`; `push REMOTE` too, for the inputs that have that remote; bare `status` colors each remote by its state). The prompt ends at the window border, and the text sits 5px inside it. WezTerm gets two patches for this: one continues the background color of a row through the padding, the other keeps the prompt at the bottom of the window. A bottom row without a background color, as in `less`, keeps the 5px below it too. A patched WezTerm is not in cache.nixos.org, so each update compiles. `programs.starship.settings.palette = lib.mkForce "gruvbox"` replaces the `black_ice` prompt colors |
+| `homeModules.terminal` | wezterm, starship, fastfetch, zsh, nushell, aliases, broot, yazi, pink directory names in eza, `fd` and the completion and cyan dates in eza (`LS_COLORS`, `EZA_COLORS`), themes for btop, bat, glow and fzf, nix-your-shell (`nix develop`, `nix shell` and `nix-shell` start zsh instead of bash), `gelp` (the common aliases of oh-my-zsh's git plugin by task, `gelp <fragment>` to search all of them), `scelp` (the same for the `systemd` plugin), `colortest` (output that uses most of the terminal palette, to judge a color change), `pull`, `push`, `fetch` and `status` (plain git; bare, in a flake, also the git inputs checked out in `~/Repos` and the repos in `nixentials.extraRepos`; `push REMOTE` too, for the inputs that have that remote; bare `status` colors each remote by its state). The prompt ends at the window border, and the text sits 5px inside it. WezTerm gets two patches for this: one continues the background color of a row through the padding, the other keeps the prompt at the bottom of the window. A bottom row without a background color, as in `less`, keeps the 5px below it too. A patched WezTerm is not in cache.nixos.org, so each update compiles. `programs.starship.settings.palette = lib.mkForce "gruvbox"` replaces the `black_ice` prompt colors |
 | `homeModules.editor` | helix settings, languages, theme |
 | `homeModules.steelix` | `sx`, steelix (Helix with the Steel plugin system) next to the release `hx`, with Grove (a file tree beside the editor), scopeline (breadcrumbs), git-panel, session.hx, oil, who, fresco, smooth-scroll and yank-flash, rainbow brackets and a `beans-dark-rainbow` theme for them. Needs `homeModules.editor` |
-| `homeModules.niri-core` | animations, input, layout, misc, startup, theme, and the strut toggle (see below). No binds, rules or outputs |
+| `homeModules.niri-core` | animations, input, layout, misc, startup, theme, size presets per output and the strut toggle (see below). No binds, rules or outputs |
 | `homeModules.niri-binds` | Every `lib.niri.binds` group, applied |
 | `homeModules.niri-rules` | Every `lib.niri.rules` group, applied |
 | `homeModules.toolkit` | GTK with adw-gtk3, which takes its colors from the palette, and Qt with Breeze through qt5ct and qt6ct, plus a `Smoothbrained` KDE color scheme that KDE apps can select |
@@ -122,6 +123,25 @@ programs.niri.settings.window-rules =
 `mkForce` is only needed if you import `niri-binds` *and* want to change one of its
 binds. Compose from `lib.niri.binds` instead.
 
+## Presets per output
+
+niri takes a `layout` block per output, but niri-flake's settings have no option for it.
+`programs.niri.outputPresets` adds the size presets, keyed by the output names in
+`programs.niri.settings.outputs`:
+
+```nix
+programs.niri.outputPresets."DP-2" = {
+  preset-column-widths = [
+    { fixed = 420; }
+    { proportion = 0.5; }
+  ];
+  preset-window-heights = [ { fixed = 450; } ];
+};
+```
+
+On that output the lists replace those in `programs.niri.settings.layout`. An output without
+an entry keeps the general lists.
+
 ## Strut toggle
 
 niri has no IPC action for struts. `niri-core` therefore appends one `include` line to the
@@ -129,10 +149,10 @@ config niri-flake generates. It points at `~/.config/niri/struts-override.kdl` b
 path and sets `optional=true`, which needs niri 26.04.
 
 `niri-toggle-strut` switches that file between empty and the wide state. By default that
-is a `struts` block with `right -28`. The `dms-settings` bar is a notch on the right edge,
-which has no outer gap, and its `islandReserveThickness` of 28px is what it reserves, so
-windows sit one gap from the notch. -28 gives all of it back, so a window sits one gap from
-the screen edge. Sides the wide state leaves out repeat
+is a `struts` block with `right -31`. The `dms-settings` bar is a notch on the right edge,
+36px thick and without an outer gap. Its `islandReserveThickness` is half a gap less, so that
+its edge is halfway between a window and the next one behind it. -31 gives all of it back, so
+a window sits one gap from the screen edge. Sides the wide state leaves out repeat
 `programs.niri.settings.layout.struts`, because a later `struts` block replaces the earlier
 one whole. niri reloads the file on change. The `struts` bind group puts the toggle on
 `Mod+T`.
@@ -143,16 +163,16 @@ output names in `programs.niri.settings.outputs`:
 
 ```nix
 programs.niri.strutToggle.wideOutputs = {
-  "DP-3".left = -28;
-  "DP-2".right = -28;
+  "DP-3".left = -31;
+  "DP-2".right = -31;
 };
 ```
 
 In this mode `niri-toggle-strut` flips only the focused output. It finds that output by
 connector or by "make model serial", and the file has a section for each output that is
 wide. niri uses the first `output` section that matches and does not merge a later one.
-The file therefore repeats each wide output's rendered section with a `layout` added, and
-the include moves to the top of the generated config.
+The file therefore repeats each wide output's rendered section with the struts in its
+`layout`, and the include moves to the top of the generated config.
 
 The file is writable and outside the store, so a value edited there applies at once and
 lasts until the next toggle or switch. To keep a value, set it in `programs.niri.strutToggle`.

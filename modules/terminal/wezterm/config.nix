@@ -26,7 +26,8 @@
 
         -- Window
         config.window_decorations = "NONE"
-        config.window_padding = { left = 5, right = 5, top = 0, bottom = 5 }
+        -- With 4px at the bottom, 66 lines fit exactly on a 1080px high screen with 10px gaps
+        config.window_padding = { left = 5, right = 5, top = 0, bottom = 4 }
         -- The colors at the ends of the prompt continue through the padding (patched in)
         config.extend_background_to_window_edge = true
         -- The prompt starts at the bottom, blank rows go above the text. A bottom row that starts

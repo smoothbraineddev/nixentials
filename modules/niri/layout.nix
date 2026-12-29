@@ -8,7 +8,6 @@
       center-focused-column = "never";
 
       preset-column-widths = [
-        { fixed = 369; }
         { fixed = 420; }
         { fixed = 763; }
         { proportion = 0.20; }
@@ -21,7 +20,7 @@
       ];
 
       preset-window-heights = [
-        { fixed = 450; }
+        { fixed = 28 * 16 + 4; } # 28 lines in WezTerm, 16px each, and its bottom padding
         { proportion = 0.25; }
         { proportion = 0.33333; }
         { proportion = 0.4125; }

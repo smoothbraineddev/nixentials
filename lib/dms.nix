@@ -3,7 +3,16 @@
 # lockScreenWidgets, and a consumer replaces each list whole, so this is what a consumer builds
 # its own bars, docks, dash and lock screen from, with `bar // { ... }`, `dock // { ... }`,
 # `dashCards "gpu:<PCI address>"` and `map`.
+let
+  # What a bar reserves for its notch next to niri gaps of this size. That is half a gap less than
+  # the notch is thick, so its edge is halfway between a window and the next one behind it. The
+  # 36px are islandCompactThickness, 2px that DMS adds to it and the 2px of notchExtraWidth in
+  # modules/dms-patches.nix.
+  islandReserve = gaps: 36 - (gaps + 1) / 2;
+in
 {
+  inherit islandReserve;
+
   bar = {
     autoHide = false;
     autoHideDelay = 250;
@@ -30,7 +39,7 @@
     islandAlongOffset = 0;
     islandCompactThickness = 32;
     islandDashTabs = false;
-    islandReserveThickness = 28;
+    islandReserveThickness = islandReserve 10; # the gaps in modules/niri/layout.nix
     islandFloating = false;
     islandHomeLayout = [
       {
