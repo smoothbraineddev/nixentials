@@ -66,14 +66,6 @@
         config.keys = {
           { key = 'Return', mods = 'SHIFT', action = wezterm.action.SendString '\n' },
 
-          -- Wayland clipboard offer is only delivered to the focused surface, so WezTerm
-          -- window B never receives the offer from window A. Bypass PasteFrom entirely.
-          -- Fix pending: https://github.com/wezterm/wezterm/pull/7034
-          { key = 'V', mods = 'CTRL|SHIFT', action = wezterm.action_callback(function(_, pane)
-              local success, stdout = wezterm.run_child_process({ 'wl-paste', '--no-newline' })
-              if success then pane:send_text(stdout) end
-            end) },
-
           -- New WezTerm window in the current pane's cwd. In a vmshell session whose
           -- hooks set the user vars vmshell (the instance) and vmshell_cwd (the guest
           -- directory), the new window opens a terminal in that VM and directory. In a
