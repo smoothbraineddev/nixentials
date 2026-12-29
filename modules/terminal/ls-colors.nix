@@ -1,8 +1,9 @@
 # Directory names in the accent pink, like the directory in the prompt, and eza's dates in cyan.
 # Both are ANSI blue by default, a purple in this palette. eza, fd and the completion read
 # LS_COLORS, and only eza reads EZA_COLORS.
-{ colors, lib, ... }:
+{ lib, ... }:
 let
+  colors = import ../../lib/colors.nix;
   pink = lib.replaceStrings [ "," ] [ ";" ] (colors.hexToRgb colors.smoothbrained.hot_pink);
 in
 {

@@ -1,4 +1,7 @@
-{ colors, lib, ... }:
+{ lib, ... }:
+let
+  colors = import ../../lib/colors.nix;
+in
 {
   programs.broot = {
     enable = true;
