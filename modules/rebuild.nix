@@ -18,10 +18,29 @@
 #
 # Also: `rebuild-boot` and `rebuild-test` (nh os boot / test, with -o too), `rollback`,
 # `generations` to list the system generations, and `gen-diff OLD NEW` to compare two.
-{ config, lib, ... }:
+# The module installs nh as well, with its build tree in the colors of the palette.
+{ config, lib, pkgs, ... }:
 let
   cfg = config.nixentials.rebuild;
   inherit (lib) mkOption types;
+  colors = import ../lib/colors.nix;
+  c = colors.smoothbrained;
+  rgb = hex: "Color::Rgb(${colors.hexToRgb hex})";
+  # nh draws its build tree with the rom crate and has no setting for the colors. Waiting builds
+  # are most of the tree, so they take the primary instead of the terminal's blue. Finished ones
+  # keep rom's green. The patch makes every nh update compile locally.
+  nh = pkgs.nh.overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      substituteInPlace $cargoDepsCopy/*/rom-*/src/types.rs \
+        --replace-fail "planned:        Color::Blue" "planned: ${rgb c.gold}" \
+        --replace-fail "running:        Color::Yellow" "running: ${rgb c.hot_pink}" \
+        --replace-fail "upload:         Color::Magenta" "upload: ${rgb c.hot_pink}" \
+        --replace-fail "cpu_heavy:      Color::Magenta" "cpu_heavy: ${rgb c.hot_pink}" \
+        --replace-fail "download:       Color::Cyan" "download: ${rgb c.teal}" \
+        --replace-fail "host:           Color::Magenta" "host: ${rgb c.teal}" \
+        --replace-fail "log_prefix:     Color::Indexed(67)" "log_prefix: ${rgb c.teal}"
+    '';
+  });
   all = lib.concatStringsSep " " cfg.inputs;
   substArgs = lib.optionalString (cfg.substituter != null) "--option extra-substituters ${cfg.substituter} ";
   aliases = {
@@ -69,6 +88,8 @@ in
   };
 
   config = {
+    home.packages = [ nh ];
+
     programs.zsh.shellAliases = aliases;
     programs.nushell.shellAliases = aliases;
 

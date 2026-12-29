@@ -1,13 +1,13 @@
 { pkgs, ... }:
 let
-  # For `m` alone, while the installed cmatrix stays stock: purple with about one symbol in 100
-  # yellow. cmatrix only takes the terminal's eight colors, so magenta becomes 135 (#af5fff),
-  # the 256-color purple closest to orchid.
-  purpleMatrix = pkgs.cmatrix.overrideAttrs (old: {
+  # For `m` alone, while the installed cmatrix stays stock: pink with about one symbol in 100
+  # yellow. cmatrix only takes the terminal's eight colors, so magenta becomes 199 (#ff00af),
+  # the 256-color pink closest to hot_pink.
+  pinkMatrix = pkgs.cmatrix.overrideAttrs (old: {
     postPatch = (old.postPatch or "") + ''
       substituteInPlace cmatrix.c \
         --replace-fail "init_pair(COLOR_MAGENTA, COLOR_MAGENTA, -1)" \
-          "init_pair(COLOR_MAGENTA, 135, -1)" \
+          "init_pair(COLOR_MAGENTA, 199, -1)" \
         --replace-fail "COLOR_PAIR(mcolor)" \
           "COLOR_PAIR(mcolor == COLOR_MAGENTA && matrix[i][j].val > ' ' && (i * 7 + j * 13 + matrix[i][j].val) % 100 == 0 ? COLOR_YELLOW : mcolor)"
     '';
@@ -21,7 +21,7 @@ let
     zed = "zeditor ./";
 
     # Misc
-    m = "${purpleMatrix}/bin/cmatrix -abC magenta";
+    m = "${pinkMatrix}/bin/cmatrix -abC magenta";
   };
 in
 {

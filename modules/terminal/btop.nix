@@ -31,11 +31,11 @@ let
   // gradient "temp" c.cyan c.gold c.red
   // gradient "free" c.fern c.green c.lime
   // gradient "cached" c.teal c.cyan c.cyan
-  // gradient "available" c.purple c.orchid c.bright_violet
+  // gradient "available" c.fuchsia c.hot_pink c.pale_pink
   // gradient "used" c.amber c.gold c.red
   // gradient "download" c.teal c.cyan c.white
-  // gradient "upload" c.purple c.magenta c.pale_magenta
-  // gradient "process" c.orchid c.magenta c.gold;
+  // gradient "upload" c.fuchsia c.hot_pink c.pale_pink
+  // gradient "process" c.fuchsia c.hot_pink c.gold;
 in
 {
   xdg.configFile."btop/themes/smoothbrained.theme".text = lib.concatStrings (

@@ -18,10 +18,10 @@ let
   # islandEdgeGapTop and islandEdgeGapBottom are the space between the first and last group and
   # the island's ends.
   islandGroupGap = 4;
-  islandClockGapAbove = 4;
-  islandClockGapBelow = 4;
-  islandEdgeGapTop = 4;
-  islandEdgeGapBottom = 4;
+  islandClockGapAbove = 6;
+  islandClockGapBelow = 6;
+  islandEdgeGapTop = 10;
+  islandEdgeGapBottom = 8;
   # The 45-degree cuts in px, the size of the window cuts in lib/niri.nix. The popouts (dash,
   # control center, the bar's popouts) are cut top left and bottom right, like windows.
   cutSize = 12;

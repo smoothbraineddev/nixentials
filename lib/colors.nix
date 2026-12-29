@@ -66,13 +66,20 @@ rec {
     crimson = "#8f0024";
     maroon = "#5c0014";
 
+    # Pinks, one hue: the accent and its shades
+    hot_pink = "#ff1eb5"; # neon pink between pink and magenta, the accent
+    fuchsia = "#c8008c"; # darker pink, for fills behind text
+    pale_pink = "#fdc0df";
+    mulberry = "#6a0049"; # dark pink
+    black_cherry = "#230116"; # near-black pink
+
     # Pure yellow
     ff0 = "#ffff00"; # pure yellow, named after its short hex like f00
 
     # Oranges
     orange = "#ff8800";
 
-    # Purples, one hue
+    # Purples, one hue, for code and the terminal
     purple = "#8b2cf5";
     orchid = "#b45cff"; # neon purple
     violet = "#9d5cff"; # neon violet, bluer than orchid
@@ -211,7 +218,8 @@ rec {
   };
 
   # ── MD3 semantic roles, referencing smoothbrained values ─────────────────
-  # Tertiary is purple, the accent for small spots such as graph lines and links.
+  # Tertiary is pink, the accent for small spots such as graph lines and links. Purple stays in
+  # code, through beans.
   md3 = with smoothbrained; {
     background = base;
     error = salmon;
@@ -232,10 +240,10 @@ rec {
     on_secondary_fixed_variant = deep_umber;
     on_surface = silver;
     on_surface_variant = ash;
-    on_tertiary = nightshade;
-    on_tertiary_container = lavender;
-    on_tertiary_fixed = nightshade;
-    on_tertiary_fixed_variant = plum;
+    on_tertiary = black_cherry;
+    on_tertiary_container = pale_pink;
+    on_tertiary_fixed = black_cherry;
+    on_tertiary_fixed_variant = mulberry;
     outline = gray;
     outline_variant = slate;
     primary = gold;
@@ -259,10 +267,10 @@ rec {
     surface_dim = base;
     surface_tint = gold;
     surface_variant = slate;
-    tertiary = orchid;
-    tertiary_container = plum;
-    tertiary_fixed = lavender;
-    tertiary_fixed_dim = orchid;
+    tertiary = hot_pink;
+    tertiary_container = mulberry;
+    tertiary_fixed = pale_pink;
+    tertiary_fixed_dim = hot_pink;
   };
 
   # Strips the leading '#' from a hex color, for spicetify which uses bare hex
